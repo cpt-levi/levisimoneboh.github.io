@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UrbanEats Expansion Analysis · Levi Simon-Eboh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+<style>
+/* ── RESET & TOKENS ────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Warm cream palette — inspired by reference, refined */
+  --bg:      #f5f1eb;
+  --paper:   #faf7f2;
+  --s1:      #ede9e1;
+  --s2:      #e4dfd5;
+  --border:  #d5cfc4;
+  --b2:      #bfb8ac;
+
+  /* Typography */
+  --ink:     #1c1814;
+  --body:    #4a443c;
+  --muted:   #8a847a;
+  --faint:   #b0a89e;
+
+  /* Single accent — deep sienna */
+  --accent:  #b84a08;
+  --accent-l: rgba(184,74,8,.09);
+
+  /* Trajectory colours — intentionally restrained */
+  --tg:  #1a5c38;   /* growth  — forest green */
+  --tgb: rgba(26,92,56,.09);
+  --tgd: rgba(26,92,56,.25);
+
+  --ts:  #2a4a72;   /* stable  — navy */
+  --tsb: rgba(42,74,114,.09);
+  --tsd: rgba(42,74,114,.25);
+
+  --ta:  #7a5510;   /* softening — amber */
+  --tab: rgba(122,85,16,.09);
+  --tad: rgba(122,85,16,.25);
+
+  --tr:  #7a2018;   /* declining — brick */
+  --trb: rgba(122,32,24,.09);
+  --trd: rgba(122,32,24,.25);
+
+  --col:    680px;  /* prose column width */
+  --nav-h:  48px;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 16.5px;
+  line-height: 1.75;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── COVER ────────────────────────────────────────────────── */
+.cover {
+  background: var(--paper);
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+}
+
+.c-bar {
+  padding: 22px 64px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.c-wm {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .62rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.c-bar-meta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .58rem;
+  color: var(--muted);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.c-body {
+  padding: 80px 64px 56px;
+  max-width: 820px;
+}
+
+.c-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .58rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+.c-eyebrow::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.c-h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.6rem, 5.5vw, 5.6rem);
+  font-weight: 700;
+  line-height: .95;
+  letter-spacing: -.03em;
+  color: var(--ink);
+  margin-bottom: 36px;
+}
+.c-h1 em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.c-deck {
+  font-size: 1rem;
+  color: var(--body);
+  max-width: 560px;
+  line-height: 1.85;
+  padding-left: 18px;
+  border-left: 2px solid var(--accent);
+}
+
+.c-foot {
+  padding: 22px 64px;
+  border-top: 1px solid var(--border);
+  background: var(--s1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.c-meta-row {
+  display: flex;
+  gap: 36px;
+  flex-wrap: wrap;
+}
+.c-mi { }
+.c-mi-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .52rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 2px;
+}
+.c-mi-val {
+  font-size: .82rem;
+  color: var(--body);
+}
+
+.c-navlinks {
+  display: flex;
+  gap: 10px;
+}
+.c-navlinks a {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .56rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 5px 11px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--paper);
+  transition: all .2s;
+}
+.c-navlinks a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ── STICKY NAV ───────────────────────────────────────────── */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 300;
+  height: var(--nav-h);
+  background: rgba(250,247,242,.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 64px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav a {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .56rem;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0 18px;
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid transparent;
+  white-space: nowrap;
+  transition: color .2s, border-color .2s;
+}
+.nav a:hover { color: var(--body); }
+.nav a.on    { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ── ARTICLE SHELL ────────────────────────────────────────── */
+.art {
+  max-width: calc(var(--col) + 128px);
+  margin: 0 auto;
+  padding: 0 64px;
+}
+
+@media (max-width: 740px) {
+  .c-bar, .c-body, .c-foot { padding-left: 24px; padding-right: 24px; }
+  .nav  { padding: 0 24px; }
+  .art  { padding: 0 24px; }
+}
+
+/* ── PART HEADER ──────────────────────────────────────────── */
+.part {
+  padding: 80px 0 0;
+  border-top: 1px solid var(--border);
+  margin-top: 80px;
+}
+
+.part-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .56rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.part-tag::before { content: ''; width: 18px; height: 1px; background: var(--accent); }
+
+/* ── HEADINGS ─────────────────────────────────────────────── */
+h2.sh {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.022em;
+  color: var(--ink);
+  max-width: var(--col);
+  margin-bottom: 22px;
+}
+h2.sh em { font-style: italic; font-weight: 400; color: var(--muted); }
+
+h3.bh {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+  max-width: var(--col);
+  margin-bottom: 14px;
+}
+
+/* ── PROSE ────────────────────────────────────────────────── */
+.prose {
+  font-size: .94rem;
+  color: var(--body);
+  line-height: 1.9;
+  max-width: var(--col);
+  margin-bottom: 28px;
+}
+.prose p { margin-bottom: 18px; }
+.prose p:last-child { margin-bottom: 0; }
+.prose strong { color: var(--ink); font-weight: 500; }
+.n {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .89em;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+/* ── FIGURE ───────────────────────────────────────────────── */
+.fig {
+  margin: 44px 0;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.fig.wide {
+  margin-left: -64px;
+  margin-right: -64px;
+}
+@media (max-width: 740px) { .fig.wide { margin-left: -24px; margin-right: -24px; } }
+
+.fig-head {
+  padding: 10px 18px;
+  background: var(--s1);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.fig-lbl {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .54rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.fig-ext {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .52rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color .2s;
+}
+.fig-ext:hover { color: var(--accent); }
+
+.fig-body { line-height: 0; background: var(--s1); }
+
+.fig-cap {
+  padding: 9px 18px;
+  border-top: 1px solid var(--border);
+  background: var(--s1);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .52rem;
+  color: var(--muted);
+  letter-spacing: .04em;
+  line-height: 1.75;
+}
+
+.tableau-wrap { width: 100%; line-height: 0; overflow: hidden; }
+
+/* ── PULL QUOTE ───────────────────────────────────────────── */
+.pull {
+  margin: 36px 0;
+  padding: 26px 30px;
+  border-left: 2px solid var(--accent);
+  max-width: var(--col);
+  background: var(--paper);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0 3px 3px 0;
+}
+.pull-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 3.2rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+  display: block;
+  margin-bottom: 7px;
+}
+.pull-lbl {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .58rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+/* ── PARAMS ───────────────────────────────────────────────── */
+.params {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 28px 0;
+  max-width: var(--col);
+}
+@media (max-width: 580px) { .params { grid-template-columns: 1fr; } }
+.pm {
+  background: var(--paper);
+  padding: 18px 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.pm-sym {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--accent);
+  line-height: 1;
+  flex-shrink: 0;
+  width: 28px;
+}
+.pm-name {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .5rem;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.pm-desc { font-size: .74rem; color: var(--body); line-height: 1.55; }
+.pm-val  { font-family: 'IBM Plex Mono', monospace; font-size: .62rem; color: var(--muted); margin-top: 5px; }
+
+/* ── DATA TABLE ───────────────────────────────────────────── */
+/* Styled to match screenshot: clean, monospaced, restrained colour */
+.dt-wrap {
+  max-width: var(--col);
+  overflow-x: auto;
+  margin: 32px 0;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+table.dt {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .72rem;
+}
+table.dt thead th {
+  background: var(--s1);
+  padding: 9px 13px;
+  text-align: left;
+  font-weight: 400;
+  font-size: .5rem;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+table.dt tbody td {
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--border);
+  color: var(--body);
+  background: var(--paper);
+  vertical-align: middle;
+}
+table.dt tbody tr:last-child td { border-bottom: none; }
+table.dt tbody tr:hover td { background: var(--s1); }
+table.dt .dn { color: var(--ink); font-weight: 500; font-size: .76rem; }
+table.dt .d28 { color: var(--accent); font-weight: 500; }
+table.dt .mhi { color: var(--accent); font-weight: 500; }
+
+/* Trajectory badges */
+.bdg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .52rem;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 2px;
+  font-weight: 500;
+  border: 1px solid;
+  white-space: nowrap;
+}
+.bg { color: var(--tg); background: var(--tgb); border-color: var(--tgd); }
+.bs { color: var(--ts); background: var(--tsb); border-color: var(--tsd); }
+.ba { color: var(--ta); background: var(--tab); border-color: var(--tad); }
+.br { color: var(--tr); background: var(--trb); border-color: var(--trd); }
+
+/* ── MATH BLOCK ───────────────────────────────────────────── */
+.math {
+  margin: 28px 0;
+  padding: 20px 24px;
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .72rem;
+  line-height: 2;
+  max-width: var(--col);
+}
+.math-h   { font-size: .5rem; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin-bottom: 7px; }
+.math-eq  { color: var(--ink); font-weight: 500; }
+.math-c   { color: var(--muted); font-size: .68rem; }
+.math-div { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
+.math-note { font-family: 'IBM Plex Sans', sans-serif; font-size: .7rem; color: var(--muted); line-height: 1.65; }
+
+/* ── RECOMMENDATION ───────────────────────────────────────── */
+.rec {
+  margin: 44px 0;
+  padding: 32px 36px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: 0 0 3px 3px;
+  max-width: var(--col);
+}
+.rec-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .52rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.rec-h {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+.rec-body {
+  font-size: .84rem;
+  color: var(--body);
+  line-height: 1.85;
+}
+.rec-body strong { color: var(--ink); font-weight: 500; }
+.rec-ds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 18px;
+}
+.rd {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .64rem;
+  letter-spacing: .04em;
+  padding: 5px 13px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--body);
+  background: var(--s1);
+}
+
+/* ── SCENARIOS ────────────────────────────────────────────── */
+.scenarios {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 28px 0;
+  max-width: var(--col);
+}
+@media (max-width: 580px) { .scenarios { grid-template-columns: 1fr; } }
+.sc { background: var(--paper); padding: 20px 18px; }
+.sc.rec-sc { background: var(--accent-l); }
+.sc-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .5rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+.sc.rec-sc .sc-tag { color: var(--accent); }
+.sc-budget {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+  margin-bottom: 5px;
+}
+.sc-demand { font-family: 'IBM Plex Mono', monospace; font-size: .66rem; color: var(--muted); margin-bottom: 7px; }
+.sc.rec-sc .sc-demand { color: var(--accent); }
+.sc-note { font-size: .73rem; color: var(--muted); line-height: 1.65; }
+
+/* ── VERDICT ──────────────────────────────────────────────── */
+.verdict {
+  margin: 44px 0;
+  padding: 28px 32px 28px 30px;
+  border-left: 2px solid var(--accent);
+  background: var(--paper);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0 3px 3px 0;
+  max-width: var(--col);
+}
+.verdict-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .5rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.verdict-h {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 10px;
+  line-height: 1.25;
+}
+.verdict-body { font-size: .83rem; color: var(--body); line-height: 1.9; }
+.verdict-body strong { color: var(--ink); font-weight: 500; }
+
+/* ── RULE ─────────────────────────────────────────────────── */
+.rule { border: none; border-top: 1px solid var(--border); margin: 52px 0; }
+
+/* ── FOOTER ───────────────────────────────────────────────── */
+footer {
+  margin-top: 96px;
+  background: var(--s1);
+  border-top: 1px solid var(--border);
+  padding: 48px 64px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+@media (max-width: 740px) { footer { padding: 40px 24px; } }
+
+.ft-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+.ft-detail { font-size: .76rem; color: var(--muted); line-height: 1.9; }
+.ft-links  { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.ft-links a {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .54rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 4px 11px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--paper);
+  transition: all .2s;
+}
+.ft-links a:hover { color: var(--accent); border-color: var(--accent); }
+
+.ft-right { max-width: 360px; }
+.ft-sk-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .5rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.ft-skills { display: flex; flex-wrap: wrap; gap: 7px; }
+.ft-sk {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: .52rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--muted);
+  background: var(--paper);
+}
+
+/* ── REVEAL ───────────────────────────────────────────────── */
+.r {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity .55s ease, transform .55s ease;
+}
+.r.in { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<!-- COVER ─────────────────────────────────────────────────── -->
+<div class="cover">
+  <div class="c-bar">
+    <span class="c-wm">UrbanEats · Expansion Analysis</span>
+    <span class="c-bar-meta">MIS41150 · UCD Michael Smurfit · 2025–26</span>
+  </div>
+
+  <div class="c-body">
+    <div class="c-eyebrow">Analytical Report · Business Analytics</div>
+    <h1 class="c-h1">A Data-Driven Case<br>for Restaurant Chain<br><em>Expansion in Dublin</em></h1>
+    <p class="c-deck">
+      A three-part analytical study (descriptive, predictive, and prescriptive) applied to five years of monthly customer demand data across 10 Dublin districts. The objective: provide UrbanEats' board with a rigorous, evidence-based recommendation on where to open new branches.
+    </p>
+  </div>
+
+  <div class="c-foot">
+    <div class="c-meta-row">
+      <div class="c-mi">
+        <span class="c-mi-label">Author</span>
+        <span class="c-mi-val">Levi Simon-Eboh</span>
+      </div>
+      <div class="c-mi">
+        <span class="c-mi-label">Data Period</span>
+        <span class="c-mi-val">Jan 2021 – Sep 2025</span>
+      </div>
+      <div class="c-mi">
+        <span class="c-mi-label">Course</span>
+        <span class="c-mi-val">MIS41150 · UCD Michael Smurfit</span>
+      </div>
+      <div class="c-mi">
+        <span class="c-mi-label">Year</span>
+        <span class="c-mi-val">2025 / 2026</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- NAV ───────────────────────────────────────────────────── -->
+<nav class="nav" id="sitenav">
+  <a href="#p1" class="on">Part 1 · Descriptive</a>
+  <a href="#p2">Part 2 · Predictive</a>
+  <a href="#p3">Part 3 · Prescriptive</a>
+</nav>
+
+<!-- ═══════════════════ PART 1 ════════════════════════════ -->
+<div id="p1" class="art">
+<div class="part r">
+  <div class="part-tag">Part 01 · Descriptive Analysis</div>
+
+  <h2 class="sh r">Demand is concentrated, geographically uneven,<br>and <em>strongly seasonal.</em></h2>
+
+  <div class="prose r">
+    <p>
+      Establishing a reliable evidence base requires first understanding the current state of customer demand across the network. Five years of monthly data (January 2021 to September 2025) across 10 Dublin districts provides that foundation. Three findings emerge consistently from the descriptive analysis: demand is dominated by a small number of high-performing districts; structural trends differ markedly across districts; and a repeating seasonal cycle demands explicit modelling.
+    </p>
+    <p>
+      <strong>District 8 generated <span class="n">107,963</span> total customers</strong> across the observation period, the highest of any district by a considerable margin, followed by District 20 at 100,024. Districts 4, 18, 12, and 16 form a second tier, clustering between 80,000 and 85,000. Below that, Districts 22, 24, D6w, and D6 range from 67,000 to 76,000, a gap that is not marginal when sizing the business case for expansion investment.
+    </p>
+  </div>
+
+  <div class="fig wide r">
+    <div class="fig-head">
+      <span class="fig-lbl">Fig. 1 · Cumulative customer demand by district · Jan 2021 – Sep 2025</span>
+      <a class="fig-ext" href="https://public.tableau.com/app/profile/levi.simon.eboh/viz/UrbanEastsDemandAnalyticsDashboard/HorizontalbarchartDistricttotals" target="_blank">Open in Tableau ↗</a>
+    </div>
+    <div class="fig-body">
+      <div class="tableau-wrap">
+        <div class='tableauPlaceholder' id='viz-bar' style='position:relative;width:100%'>
+          <noscript><a href='https://public.tableau.com/app/profile/levi.simon.eboh/viz/UrbanEastsDemandAnalyticsDashboard/HorizontalbarchartDistricttotals'><img alt='District Totals' src='https://public.tableau.com/static/images/Ur/UrbanEastsDemandAnalyticsDashboard/HorizontalbarchartDistricttotals/1_rss.png' style='border:none;width:100%'/></a></noscript>
+          <object class='tableauViz' style='display:none;'>
+            <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F'/>
+            <param name='embed_code_version' value='3'/>
+            <param name='site_root' value=''/>
+            <param name='name' value='UrbanEastsDemandAnalyticsDashboard/HorizontalbarchartDistricttotals'/>
+            <param name='tabs' value='no'/><param name='toolbar' value='bottom'/>
+            <param name='animate_transition' value='yes'/>
+            <param name='display_static_image' value='yes'/>
+            <param name='display_spinner' value='yes'/>
+            <param name='language' value='en-US'/>
+          </object>
+        </div>
+      </div>
+    </div>
+    <div class="fig-cap">D8 leads cumulative demand by a significant margin. The trailing position of D22, D24, D6, and D6w is directly relevant to the expansion exclusions discussed in Part 3.</div>
+  </div>
+
+  <h3 class="bh r">Six districts exhibit sustained growth. Two are in structural decline.</h3>
+
+  <div class="prose r">
+    <p>
+      Aggregate volumes establish the demand hierarchy; trend direction determines the investment case. The weekly average demand chart, with linear trend lines overlaid, reveals which districts are growing, which are stable, and which are deteriorating.
+    </p>
+    <p>
+      Districts 8, 4, 12, 16, and 18 display clear, consistent upward trajectories over the observation window. <strong>Districts 22 and 24 present a markedly different profile.</strong> Trend lines that held broadly flat through 2022 and 2023 turn distinctly downward from 2024 onwards, a pattern consistent across multiple years that indicates structural deterioration rather than cyclical variation. District 20 occupies an intermediate position: a positive trend through 2023 followed by a sharp disruption in 2025, which introduces forecast uncertainty the ETS model addresses explicitly in Part 2.
+    </p>
+  </div>
+
+  <div class="fig wide r">
+    <div class="fig-head">
+      <span class="fig-lbl">Fig. 2 · Weekly average demand by branch with linear trend lines</span>
+      <a class="fig-ext" href="https://public.tableau.com/app/profile/levi.simon.eboh/viz/UrbanEastsDemandAnalyticsDashboard/WeeklyAverageDemandbyBranchwithTrendLines" target="_blank">Open in Tableau ↗</a>
+    </div>
+    <div class="fig-body">
+      <div class="tableau-wrap">
+        <div class='tableauPlaceholder' id='viz-trend' style='position:relative;width:100%'>
+          <noscript><a href='https://public.tableau.com/app/profile/levi.simon.eboh/viz/UrbanEastsDemandAnalyticsDashboard/WeeklyAverageDemandbyBranchwithTrendLines'><img alt='Trend Lines' src='https://public.tableau.com/static/images/Ur/UrbanEastsDemandAnalyticsDashboard/WeeklyAverageDemandbyBranchwithTrendLines/1_rss.png' style='border:none;width:100%'/></a></noscript>
+          <object class='tableauViz' style='display:none;'>
+            <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F'/>
+            <param name='embed_code_version' value='3'/>
+            <param name='site_root' value=''/>
+            <param name='name' value='UrbanEastsDemandAnalyticsDashboard/WeeklyAverageDemandbyBranchwithTrendLines'/>
+            <param name='tabs' value='no'/><param name='toolbar' value='bottom'/>
+            <param name='animate_transition' value='yes'/>
+            <param name='display_static_image' value='yes'/>
+            <param name='display_spinner' value='yes'/>
+            <param name='language' value='en-US'/>
+          </object>
+        </div>
+      </div>
+    </div>
+    <div class="fig-cap">Trend slope is the primary signal. Upward trajectories in D8, D4, and D12 confirm sustained demand growth. The downward inflection in D22 from 2024 is a structural shift, not a temporary trough.</div>
+  </div>
+
+  <h3 class="bh r">The southwest corridor holds substantial demand with no local coverage.</h3>
+
+  <div class="prose r">
+    <p>
+      Plotting demand by geographic coordinates surfaces a dimension the ranked totals alone cannot capture. The northwest corridor, centred on Districts 8 and 20, forms the network's highest-density zone. However, the southwest, covering Districts 12, 24, and 22, shows meaningful customer density without a corresponding local branch.
+    </p>
+    <p>
+      Across five years, these three districts collectively generated over <strong><span class="n">235,000</span> customers</strong>. Without local branches, that demand is served from more distant locations, increasing delivery cost, extending operational reach beyond efficient parameters, and reducing service quality. This spatial inefficiency represents both an operational vulnerability and a clearly bounded market opportunity, and it forms a key input to the coverage constraint in the Part 3 optimisation model.
+    </p>
+  </div>
+
+  <div class="fig wide r">
+    <div class="fig-head">
+      <span class="fig-lbl">Fig. 3 · Geographic customer density heat map · Lat/Long coordinates</span>
+      <a class="fig-ext" href="https://public.tableau.com/app/profile/levi.simon.eboh/viz/UrbanEastsDemandAnalyticsDashboard/GeographicdensityheatmapLatLong" target="_blank">Open in Tableau ↗</a>
+    </div>
+    <div class="fig-body">
+      <div class="tableau-wrap">
+        <div class='tableauPlaceholder' id='viz-geo' style='position:relative;width:100%'>
+          <noscript><a href='https://public.tableau.com/app/profile/levi.simon.eboh/viz/UrbanEastsDemandAnalyticsDashboard/GeographicdensityheatmapLatLong'><img alt='Geographic Heatmap' src='https://public.tableau.com/static/images/Ur/UrbanEastsDemandAnalyticsDashboard/GeographicdensityheatmapLatLong/1_rss.png' style='border:none;width:100%'/></a></noscript>
+          <object class='tableauViz' style='display:none;'>
+            <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F'/>
+            <param name='embed_code_version' value='3'/>
+            <param name='site_root' value=''/>
+            <param name='name' value='UrbanEastsDemandAnalyticsDashboard/GeographicdensityheatmapLatLong'/>
+            <param name='tabs' value='no'/><param name='toolbar' value='bottom'/>
+            <param name='animate_transition' value='yes'/>
+            <param name='display_static_image' value='yes'/>
+            <param name='display_spinner' value='yes'/>
+            <param name='language' value='en-US'/>
+          </object>
+        </div>
+      </div>
+    </div>
+    <div class="fig-cap">Warmer tones indicate higher customer density. The northwest concentration reflects existing branch coverage. The warm southwest zone, without a corresponding branch, is the primary geographic coverage gap the optimisation model was designed to address.</div>
+  </div>
+
+  <h3 class="bh r">A strong, consistent seasonal cycle mandates an appropriate forecasting model.</h3>
+
+  <div class="prose r">
+    <p>
+      The month-by-district heat map confirms a seasonal pattern that repeats with high regularity across every year in the dataset. December represents the peak across all districts; January and February mark the consistent trough. In District 8, this seasonal swing corresponds to a <strong><span class="n">79%</span> increase</strong> in monthly customer volume from the January low to the December high.
+    </p>
+    <p>
+      This finding has a direct methodological consequence. Any forecasting approach that does not explicitly model seasonality, including simple moving averages and basic trend extrapolation, will produce systematically biased projections. The strength and regularity of this seasonal cycle is the primary justification for selecting Holt-Winters Exponential Smoothing, which captures level, trend, and seasonal components simultaneously.
+    </p>
+  </div>
+
+  <div class="fig wide r">
+    <div class="fig-head">
+      <span class="fig-lbl">Fig. 4 · Month × Branch/District heat map · seasonal demand intensity</span>
+      <a class="fig-ext" href="https://public.tableau.com/app/profile/levi.simon.eboh/viz/UrbanEastsDemandAnalyticsDashboard/MonthBranchDistrictheatmap" target="_blank">Open in Tableau ↗</a>
+    </div>
+    <div class="fig-body">
+      <div class="tableau-wrap">
+        <div class='tableauPlaceholder' id='viz-heat' style='position:relative;width:100%'>
+          <noscript><a href='https://public.tableau.com/app/profile/levi.simon.eboh/viz/UrbanEastsDemandAnalyticsDashboard/MonthBranchDistrictheatmap'><img alt='Heatmap' src='https://public.tableau.com/static/images/Ur/UrbanEastsDemandAnalyticsDashboard/MonthBranchDistrictheatmap/1_rss.png' style='border:none;width:100%'/></a></noscript>
+          <object class='tableauViz' style='display:none;'>
+            <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F'/>
+            <param name='embed_code_version' value='3'/>
+            <param name='site_root' value=''/>
+            <param name='name' value='UrbanEastsDemandAnalyticsDashboard/MonthBranchDistrictheatmap'/>
+            <param name='tabs' value='no'/><param name='toolbar' value='bottom'/>
+            <param name='animate_transition' value='yes'/>
+            <param name='display_static_image' value='yes'/>
+            <param name='display_spinner' value='yes'/>
+            <param name='language' value='en-US'/>
+          </object>
+        </div>
+      </div>
+    </div>
+    <div class="fig-cap">Month on one axis, district on the other; colour intensity maps to demand level. The December peak column and the January-February trough are visible and consistent across all five years, a textbook additive seasonal cycle.</div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════ PART 2 ════════════════════════════ -->
+<div id="p2" class="art">
+<div class="part r">
+  <div class="part-tag">Part 02 · Predictive Analysis</div>
+
+  <h2 class="sh r">Holt-Winters ETS was applied per district<br>to produce <em>three-year demand forecasts.</em></h2>
+
+  <div class="prose r">
+    <p>
+      The seasonal pattern identified in Part 1 determined the modelling approach. Holt-Winters Triple Exponential Smoothing was selected on the grounds that it simultaneously captures three components present in the data: baseline demand level, directional trend, and repeating seasonal cycle. Each district received independently optimised smoothing parameters (derived via Excel's FORECAST.ETS.STAT function) rather than a single shared set, reflecting the materially different demand behaviours observed across the network.
+    </p>
+  </div>
+
+  <div class="params r">
+    <div class="pm">
+      <span class="pm-sym">α</span>
+      <div>
+        <div class="pm-name">Level Smoothing</div>
+        <div class="pm-desc">Controls sensitivity to recent shifts in the baseline demand level. Low values dampen short-term noise; high values respond quickly to new patterns.</div>
+        <div class="pm-val">Range: 0.002 – 0.251</div>
+      </div>
+    </div>
+    <div class="pm">
+      <span class="pm-sym">β</span>
+      <div>
+        <div class="pm-name">Trend Smoothing</div>
+        <div class="pm-desc">Determines responsiveness to whether demand is trending upward or downward over time.</div>
+        <div class="pm-val">Consistent: 0.001 across all districts</div>
+      </div>
+    </div>
+    <div class="pm">
+      <span class="pm-sym">γ</span>
+      <div>
+        <div class="pm-name">Seasonal Smoothing</div>
+        <div class="pm-desc">Governs how rapidly the model updates seasonal multipliers each period. Higher values in D6, D8, and D12 reflect greater seasonal amplitude in those districts.</div>
+        <div class="pm-val">Range: 0.001 – 0.125</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose r">
+    <p>
+      Model accuracy was evaluated against historical observations using three standard error metrics: Root Mean Square Error (RMSE), Mean Absolute Error (MAE), and Mean Absolute Percentage Error (MAPE). Districts with stable seasonal patterns (D4, D6w, D6, D8, D12, D16, D18) achieved MAPE values between 4.29% and 6.09%, indicating reliable forecast accuracy. <strong>Districts 20 and 22 recorded notably higher MAPE scores of 16.99% and 19.31% respectively</strong>, consistent with the structural disruptions observed in their 2025 demand trajectories. Forecasts for those districts should be treated as directional estimates carrying wider uncertainty bounds.
+    </p>
+  </div>
+
+  <div class="pull r">
+    <span class="pull-num">7 of 10</span>
+    <span class="pull-lbl">Districts forecast to grow through 2028.<br>Two are in decline. One carries materially elevated forecast uncertainty.</span>
+  </div>
+
+  <h3 class="bh r">Annual demand forecasts, 2026–2028.</h3>
+
+  <div class="prose r">
+    <p>
+      The table below presents full per-district forecasts alongside model accuracy metrics. The 2028 column is highlighted as the most conservative forecast year; it serves as the primary demand coefficient in the Part 3 optimisation model. A district that appears viable in 2026 but is declining by 2028 presents a materially weaker investment case.
+    </p>
+  </div>
+
+  <div class="dt-wrap r">
+    <table class="dt">
+      <thead>
+        <tr>
+          <th>District</th>
+          <th>2026</th>
+          <th>2027</th>
+          <th>2028</th>
+          <th>α</th><th>β</th><th>γ</th>
+          <th>RMSE</th>
+          <th>MAE</th>
+          <th>MAPE</th>
+          <th>Trajectory</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="dn">D4</td>
+          <td>20,326</td><td>20,913</td><td class="d28">21,499</td>
+          <td>0.251</td><td>0.001</td><td>0.001</td>
+          <td>107.6</td><td>78.2</td><td>4.93%</td>
+          <td><span class="bdg bg">↑ Growth</span></td>
+        </tr>
+        <tr>
+          <td class="dn">D6w</td>
+          <td>15,462</td><td>15,846</td><td class="d28">16,230</td>
+          <td>0.126</td><td>0.001</td><td>0.001</td>
+          <td>57.4</td><td>49.4</td><td>4.29%</td>
+          <td><span class="bdg bg">↑ Growth</span></td>
+        </tr>
+        <tr>
+          <td class="dn">D6</td>
+          <td>15,421</td><td>15,809</td><td class="d28">16,197</td>
+          <td>0.002</td><td>0.001</td><td>0.125</td>
+          <td>65.2</td><td>53.3</td><td>4.47%</td>
+          <td><span class="bdg bg">↑ Growth</span></td>
+        </tr>
+        <tr>
+          <td class="dn">D8</td>
+          <td>24,126</td><td>24,536</td><td class="d28">24,946</td>
+          <td>0.002</td><td>0.001</td><td>0.125</td>
+          <td>127.1</td><td>92.5</td><td>5.01%</td>
+          <td><span class="bdg bg">↑ Growth</span></td>
+        </tr>
+        <tr>
+          <td class="dn">D12</td>
+          <td>17,885</td><td>18,115</td><td class="d28">18,344</td>
+          <td>0.002</td><td>0.001</td><td>0.125</td>
+          <td>105.8</td><td>83.4</td><td>6.09%</td>
+          <td><span class="bdg bg">↑ Growth</span></td>
+        </tr>
+        <tr>
+          <td class="dn">D16</td>
+          <td>17,433</td><td>17,631</td><td class="d28">17,828</td>
+          <td>0.126</td><td>0.001</td><td>0.001</td>
+          <td>88.2</td><td>72.6</td><td>5.50%</td>
+          <td><span class="bdg bs">→ Stable</span></td>
+        </tr>
+        <tr>
+          <td class="dn">D18</td>
+          <td>18,162</td><td>18,434</td><td class="d28">18,706</td>
+          <td>0.126</td><td>0.001</td><td>0.001</td>
+          <td>87.2</td><td>73.7</td><td>5.26%</td>
+          <td><span class="bdg bg">↑ Growth</span></td>
+        </tr>
+        <tr>
+          <td class="dn">D20</td>
+          <td>18,800</td><td>18,386</td><td class="d28">17,973</td>
+          <td>0.126</td><td>0.001</td><td>0.001</td>
+          <td>307.8</td><td>250.1</td><td class="mhi">16.99%</td>
+          <td><span class="bdg ba">↘ Softening</span></td>
+        </tr>
+        <tr>
+          <td class="dn">D22</td>
+          <td>10,885</td><td>10,489</td><td class="d28">10,093</td>
+          <td>0.251</td><td>0.001</td><td>0.001</td>
+          <td>262.6</td><td>207.2</td><td class="mhi">19.31%</td>
+          <td><span class="bdg br">↓ Declining</span></td>
+        </tr>
+        <tr>
+          <td class="dn">D24</td>
+          <td>13,562</td><td>13,479</td><td class="d28">13,396</td>
+          <td>0.251</td><td>0.001</td><td>0.001</td>
+          <td>173.6</td><td>142.6</td><td>11.64%</td>
+          <td><span class="bdg ba">↘ Softening</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════ PART 3 ════════════════════════════ -->
+<div id="p3" class="art">
+<div class="part r">
+  <div class="part-tag">Part 03 · Prescriptive Analysis</div>
+
+  <h2 class="sh r">A binary integer linear programme identified<br>the <em>optimal branch configuration.</em></h2>
+
+  <div class="prose r">
+    <p>
+      With demand forecasts established for all 10 candidate districts, the prescriptive stage constructs an optimisation model to convert that evidence into a specific, implementable expansion plan. The model is formulated as a binary integer linear programme: for each candidate district, the decision variable is binary, either open a branch (1) or do not (0). The objective function maximises total projected demand served in 2028, subject to a capital expenditure ceiling of €1,580,000 and a minimum average branch distance requirement to prevent geographic clustering.
+    </p>
+  </div>
+
+  <div class="math r">
+    <div class="math-h">Objective Function</div>
+    <div class="math-eq">Maximise Z = Σ Dᵢ · Xᵢ</div>
+    <hr class="math-div">
+    <div class="math-h">Subject To</div>
+    <div class="math-c">Budget constraint:&nbsp;&nbsp;&nbsp;&nbsp; Σ Cᵢ · Xᵢ ≤ 1,580,000</div>
+    <div class="math-c">Distance constraint:  Σ dtᵢ · Xᵢ ≥ 12.9</div>
+    <div class="math-c">Binary constraint:&nbsp;&nbsp;&nbsp;&nbsp; Xᵢ ∈ {0, 1},  &nbsp; i ∈ {4, 6, 6w, 8, 12, 16, 18, 20, 22, 24}</div>
+    <hr class="math-div">
+    <div class="math-note">Dᵢ = 2028 annual demand forecast · Cᵢ = branch opening cost · dtᵢ = average distance from existing branches · Xᵢ = binary open / don't-open decision</div>
+  </div>
+
+  <div class="prose r">
+    <p>
+      The model's output is consistent with the evidence developed across Parts 1 and 2. <strong>District 8</strong> is selected as the highest-demand district in the network with a sustained growth trajectory; its inclusion requires no further qualification. <strong>District 12</strong> offers the most favourable return on investment: the lowest opening cost in the recommended set at €150,000, combined with a consistently growing demand profile. <strong>Districts 16 and 24</strong> fulfil the geographic coverage function identified in the spatial analysis, extending network reach southward and into the underserved southwest corridor. <strong>District 20</strong> is retained despite its softening forecast on the basis that its absolute 2028 projection of 17,973 annual customers remains materially high, and its €200,000 opening cost represents the most cost-efficient high-volume location available.
+    </p>
+    <p>
+      Two exclusions warrant explicit justification. <strong>District 22</strong> carries a declining forecast, with a MAPE of 19.31% and a projected trajectory falling from 10,885 in 2026 to 10,093 by 2028. Investing against the consistent direction of the data is not a position the model supports. <strong>District 18</strong>, while demonstrating strong and growing demand, carries an opening cost of €875,000, representing 64% of the total budget, which would preclude the geographic diversification the distance constraint requires.
+    </p>
+  </div>
+
+  <div class="rec r">
+    <div class="rec-tag">Optimisation Result · Binary Integer Linear Programme · Excel Solver</div>
+    <div class="rec-h">Recommendation: Open 5 new branches in D8, D12, D16, D20, D24</div>
+    <div class="rec-body">
+      Total investment of <strong>€1.36M</strong> against a €1.58M budget ceiling. Projected annual demand served: <strong>92,728 customers</strong> by 2028. Budget contingency retained: <strong>€220,000</strong>. Average distance score: <strong>22</strong>, satisfying the minimum requirement of 12.9.
+    </div>
+    <div class="rec-ds">
+      <span class="rd">D8 · €480,000</span>
+      <span class="rd">D12 · €150,000</span>
+      <span class="rd">D16 · €350,000</span>
+      <span class="rd">D20 · €200,000</span>
+      <span class="rd">D24 · €180,000</span>
+    </div>
+  </div>
+
+  <hr class="rule r">
+
+  <h3 class="bh r">Sensitivity analysis: alternative budget scenarios.</h3>
+
+  <div class="prose r">
+    <p>
+      Two alternative configurations were modelled to provide the board with a range of options should the capital budget be subject to revision. Each scenario reflects a different trade-off between demand coverage, cost, and exposure to forecast risk.
+    </p>
+  </div>
+
+  <div class="scenarios r">
+    <div class="sc rec-sc">
+      <div class="sc-tag">★ Recommended · Base Case</div>
+      <div class="sc-budget">€1,580,000</div>
+      <div class="sc-demand">92,728 annual customers</div>
+      <div class="sc-note">D8, D12, D16, D20, D24. Optimal balance of demand capture, investment efficiency, and geographic spread. €220K contingency retained.</div>
+    </div>
+    <div class="sc">
+      <div class="sc-tag">Scenario A · +€60K</div>
+      <div class="sc-budget">€1,640,000</div>
+      <div class="sc-demand">102,580 annual customers</div>
+      <div class="sc-note">Adds D22 as a sixth branch. Demand served increases by 10.6%. Accepts exposure to D22's declining trajectory and elevated 19.31% forecast MAPE.</div>
+    </div>
+    <div class="sc">
+      <div class="sc-tag">Scenario B · +€280K</div>
+      <div class="sc-budget">€1,860,000</div>
+      <div class="sc-demand">108,717 annual customers</div>
+      <div class="sc-note">Replaces D22 with D6w, a stronger demand profile with a more favourable forecast. Maximises annual customers served but requires a material budget uplift.</div>
+    </div>
+  </div>
+
+  <div class="verdict r">
+    <div class="verdict-tag">Analytical Summary</div>
+    <div class="verdict-h">Each stage of the analysis converges on the same five locations.</div>
+    <div class="verdict-body">
+      The descriptive analysis established District 8 as the network's demand leader, confirmed the southwest coverage gap, and demonstrated a seasonal cycle that mandated an explicit seasonal model. The trend analysis identified D22's structural decline and the consistent growth trajectories of D8, D4, and D12. The geographic heat map provided the spatial rationale for prioritising D16 and D24. The Holt-Winters model quantified where demand is heading through 2028, with per-district error metrics that contextualise the confidence level of each projection. The optimisation model translated that evidence into a single actionable recommendation: <strong>open branches in D8, D12, D16, D20, and D24. Total investment €1.36M, projected annual demand 92,728 customers, with a €220,000 contingency retained.</strong>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- FOOTER ────────────────────────────────────────────────── -->
+<footer>
+  <div class="ft-left">
+    <div class="ft-name">Levi Simon-Eboh</div>
+    <div class="ft-detail">
+      MSc Business Analytics · UCD Michael Smurfit Graduate Business School<br>
+      MIS41150 – Introduction to Business Analytics · 2025 / 2026
+    </div>
+
+  </div>
+
+  <div class="ft-right">
+    <div class="ft-sk-label">Skills Applied</div>
+    <div class="ft-skills">
+      <span class="ft-sk">Exploratory Data Analysis</span>
+      <span class="ft-sk">Data Visualisation</span>
+      <span class="ft-sk">Tableau</span>
+      <span class="ft-sk">Geospatial Analysis</span>
+      <span class="ft-sk">Time Series Forecasting</span>
+      <span class="ft-sk">Holt-Winters ETS</span>
+      <span class="ft-sk">Excel FORECAST.ETS</span>
+      <span class="ft-sk">Integer Linear Programming</span>
+      <span class="ft-sk">Excel Solver</span>
+      <span class="ft-sk">Decision Modelling</span>
+    </div>
+  </div>
+</footer>
+
+<!-- TABLEAU INIT ───────────────────────────────────────────── -->
+<script>
+(function () {
+  var s = document.createElement('script');
+  s.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+  s.onload = function () {
+    document.querySelectorAll('.tableauPlaceholder').forEach(function (ph) {
+      var obj = ph.querySelector('object.tableauViz');
+      if (!obj) return;
+      obj.style.width  = '100%';
+      obj.style.height = Math.round(ph.offsetWidth * 0.54) + 'px';
+    });
+  };
+  document.head.appendChild(s);
+})();
+</script>
+
+<!-- SCROLL REVEAL ──────────────────────────────────────────── -->
+<script>
+var io = new IntersectionObserver(function (entries) {
+  entries.forEach(function (e, i) {
+    if (e.isIntersecting) {
+      setTimeout(function () { e.target.classList.add('in'); }, i * 35);
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.05 });
+document.querySelectorAll('.r').forEach(function (el) { io.observe(el); });
+</script>
+
+<!-- NAV HIGHLIGHT ──────────────────────────────────────────── -->
+<script>
+var navLinks    = document.querySelectorAll('.nav a');
+var navSections = ['p1', 'p2', 'p3'];
+window.addEventListener('scroll', function () {
+  var y = window.scrollY + 72;
+  var cur = navSections[0];
+  navSections.forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el && el.offsetTop <= y) cur = id;
+  });
+  navLinks.forEach(function (a) {
+    a.classList.toggle('on', a.getAttribute('href') === '#' + cur);
+  });
+}, { passive: true });
+</script>
+
+</body>
+</html>

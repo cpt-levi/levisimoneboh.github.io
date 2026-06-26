@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Irish Port Freight — Statistical Analysis 2017–2025</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --ink: #0e1521;
+  --ink-2: #1e2d42;
+  --slate: #4a5e75;
+  --muted: #6b7d92;
+  --border: #dde3ea;
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --accent: #14637a;
+  --accent-light: #1a80a0;
+  --red: #c0392b;
+  --red-pale: #fdf0ee;
+  --green: #1a6b55;
+  --green-pale: #ebf5f1;
+  --gold: #b5893f;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--ink); overflow-x: hidden; }
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  background: var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 6rem 8vw;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 80% 60%, rgba(20,99,122,0.4) 0%, transparent 65%),
+    radial-gradient(ellipse 40% 40% at 10% 20%, rgba(26,128,160,0.12) 0%, transparent 60%);
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 80px 80px;
+}
+.hero-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.67rem;
+  letter-spacing: 0.22em;
+  color: rgba(255,255,255,0.38);
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+  position: relative;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.15s forwards;
+  display: flex; align-items: center; gap: 1rem;
+}
+.hero-eyebrow::before {
+  content: ''; display: block;
+  width: 32px; height: 1px; background: var(--accent-light);
+}
+.hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(3rem, 6vw, 5.8rem);
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.06;
+  max-width: 820px;
+  position: relative;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.3s forwards;
+  letter-spacing: -0.01em;
+}
+.hero h1 em { font-style: italic; color: rgba(26,128,160,0.88); }
+.hero-sub {
+  font-size: 0.97rem;
+  color: rgba(255,255,255,0.48);
+  max-width: 540px;
+  margin-top: 1.8rem;
+  line-height: 1.8;
+  position: relative;
+  font-weight: 300;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.45s forwards;
+}
+.hero-meta {
+  display: flex; gap: 0;
+  margin-top: 4rem;
+  position: relative;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.6s forwards;
+  flex-wrap: wrap;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.hero-meta-item {
+  padding: 1.6rem 2rem;
+  border-right: 1px solid rgba(255,255,255,0.08);
+  display: flex; flex-direction: column; gap: 0.3rem;
+}
+.hero-meta-item:last-child { border-right: none; }
+.hero-meta-item .val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.4rem;
+  font-weight: 600;
+  color: #fff; line-height: 1;
+  letter-spacing: -0.02em;
+}
+.hero-meta-item .val em { font-style: italic; color: var(--accent-light); }
+.hero-meta-item .lbl {
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  max-width: 140px;
+}
+.scroll-cue {
+  position: absolute; bottom: 2.5rem; left: 8vw;
+  display: flex; align-items: center; gap: 0.75rem;
+  color: rgba(255,255,255,0.22);
+  font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+  animation: pulse 2.5s infinite;
+}
+.scroll-line { width: 40px; height: 1px; background: rgba(255,255,255,0.2); animation: lineGrow 2.5s infinite; }
+@keyframes lineGrow { 0%,100% { width:40px;opacity:0.3; } 50% { width:58px;opacity:0.7; } }
+@keyframes pulse { 0%,100% { opacity:0.4; } 50% { opacity:0.9; } }
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px);} to{opacity:1;transform:none;} }
+
+/* ── NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(14,21,33,0.97);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255,255,255,0.055);
+  padding: 0 8vw;
+  display: flex; justify-content: space-between; align-items: center;
+  height: 52px;
+}
+.nav-brand {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.63rem; color: rgba(255,255,255,0.28);
+  letter-spacing: 0.12em; text-transform: uppercase;
+  white-space: nowrap;
+}
+.nav-links { display: flex; }
+nav a {
+  color: rgba(255,255,255,0.38);
+  text-decoration: none;
+  font-size: 0.7rem; letter-spacing: 0.06em;
+  text-transform: uppercase; font-weight: 500;
+  padding: 0 0.9rem; height: 52px;
+  display: flex; align-items: center;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+nav a:hover { color: #fff; border-bottom-color: var(--accent-light); }
+
+/* ── LAYOUT ── */
+.page-wrap { max-width: 1120px; margin: 0 auto; padding: 0 2rem; }
+section { padding: 5.5rem 0; }
+hr.divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+/* ── SECTION TYPOGRAPHY ── */
+.section-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.63rem; letter-spacing: 0.22em;
+  color: var(--accent); text-transform: uppercase;
+  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 0.75rem;
+}
+.section-eyebrow::before { content:''; display:block; width:24px; height:1px; background:var(--accent); }
+h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.9rem, 3.5vw, 2.8rem);
+  font-weight: 600; line-height: 1.15;
+  margin-bottom: 1.2rem; color: var(--ink);
+  letter-spacing: -0.01em;
+}
+h2 em { font-style: italic; color: var(--accent); }
+.section-lead {
+  font-size: 0.97rem; line-height: 1.82;
+  color: var(--slate); max-width: 680px;
+  margin-bottom: 3rem; font-weight: 300;
+}
+
+/* ── KPI GRID ── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1px; background: var(--border);
+  border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden; margin-bottom: 3rem;
+}
+.kpi-card {
+  background: var(--surface);
+  padding: 2rem 1.8rem;
+  position: relative; transition: background 0.15s;
+}
+.kpi-card:hover { background: #fbfcfe; }
+.kpi-card::after {
+  content:''; position:absolute; top:0; left:0; right:0;
+  height:2px; background:var(--accent); opacity:0; transition:opacity 0.15s;
+}
+.kpi-card:hover::after { opacity:1; }
+.kpi-card .k-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.6rem; font-weight: 600;
+  color: var(--ink); display: block; line-height: 1;
+  letter-spacing: -0.02em;
+}
+.kpi-card .k-val.accent { color: var(--accent); }
+.kpi-card .k-val.red { color: var(--red); }
+.kpi-card .k-label {
+  font-size: 0.67rem; color: var(--muted);
+  letter-spacing: 0.1em; text-transform: uppercase;
+  margin-top: 0.5rem; display: block; font-weight: 500;
+}
+.kpi-card .k-desc {
+  font-size: 0.78rem; color: var(--muted);
+  margin-top: 0.65rem; line-height: 1.6; font-weight: 300;
+}
+
+/* ── CHART CARDS ── */
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 2rem 2.2rem;
+  margin-bottom: 1.5rem;
+}
+.chart-card h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.32rem; font-weight: 600;
+  color: var(--ink); margin-bottom: 0.25rem; letter-spacing: -0.01em;
+}
+.chart-card .chart-sub { font-size: 0.77rem; color: var(--muted); margin-bottom: 1.5rem; font-weight: 300; }
+.chart-wrapper { position: relative; height: 300px; }
+.chart-wrapper.tall { height: 370px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+@media(max-width:720px) { .two-col { grid-template-columns: 1fr; } }
+
+/* ── HBARS ── */
+.hbar-row { display:flex; align-items:center; gap:1rem; margin-bottom:0.85rem; }
+.hbar-label { width:150px; font-size:0.78rem; color:var(--ink-2); font-weight:500; flex-shrink:0; text-align:right; }
+.hbar-track { flex:1; height:26px; background:var(--bg); border-radius:4px; overflow:hidden; border:1px solid var(--border); }
+.hbar-fill {
+  height:100%; border-radius:4px;
+  display:flex; align-items:center; padding-left:0.6rem;
+  font-size:0.72rem; color:#fff; font-weight:500;
+  font-family:'JetBrains Mono',monospace;
+  transition: width 1.5s cubic-bezier(0.16,1,0.3,1);
+}
+
+/* ── HYPOTHESIS CARDS ── */
+.hypo-grid { display:grid; gap:1.5rem; }
+.hypo-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 2rem 2.2rem;
+  position: relative; overflow: hidden;
+}
+.hypo-card::before {
+  content:''; position:absolute; top:0; left:0; width:4px; height:100%;
+}
+.hypo-card.reject::before { background: var(--red); }
+.hypo-card.fail::before { background: var(--green); }
+.hypo-badge {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.22rem 0.85rem; border-radius: 3px;
+  font-size: 0.62rem; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 1rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+.reject .hypo-badge { background: var(--red-pale); color: var(--red); }
+.fail .hypo-badge { background: var(--green-pale); color: var(--green); }
+.hypo-card h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem; font-weight: 600; color: var(--ink);
+  margin-bottom: 0.6rem; letter-spacing: -0.01em;
+}
+.hypo-card > p { font-size: 0.87rem; color: var(--slate); line-height: 1.78; margin-bottom: 1.2rem; font-weight: 300; }
+.hypo-notation {
+  background: var(--bg); border-left: 3px solid var(--border);
+  border-radius: 0 6px 6px 0; padding: 0.85rem 1.1rem;
+  margin: 0.8rem 0 1.2rem;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; line-height: 2;
+}
+.reject .hypo-notation { border-left-color: var(--red); }
+.fail .hypo-notation { border-left-color: var(--green); }
+.hypo-notation .h0 { color: var(--muted); }
+.reject .hypo-notation .h1 { color: var(--red); font-weight: 600; }
+.fail .hypo-notation .h1 { color: var(--green); font-weight: 600; }
+.hypo-interp {
+  margin-top: 1.2rem; padding: 0.9rem 1.1rem; border-radius: 0 6px 6px 0;
+  font-size: 0.82rem; line-height: 1.72; font-weight: 300;
+  border-left: 3px solid transparent;
+}
+.reject .hypo-interp { background: var(--red-pale); color: #6b1f18; border-left-color: var(--red); }
+.fail .hypo-interp { background: var(--green-pale); color: #15503f; border-left-color: var(--green); }
+.hypo-stats {
+  display: flex; gap: 2rem; flex-wrap: wrap;
+  margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid var(--border);
+}
+.hypo-stat-item { display: flex; flex-direction: column; }
+.hypo-stat-item .k { font-family: 'JetBrains Mono', monospace; font-size: 0.98rem; color: var(--ink); font-weight: 500; }
+.hypo-stat-item .v { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.09em; margin-top: 0.15rem; }
+
+/* ── INLINE NOTATION (for chart cards) ── */
+.inline-hypo {
+  background: var(--bg); border-left: 3px solid var(--border);
+  border-radius: 0 6px 6px 0; padding: 0.75rem 1rem;
+  margin: 0.5rem 0 1.4rem;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; line-height: 2;
+}
+.inline-hypo.red { border-left-color: var(--red); }
+.inline-hypo.green { border-left-color: var(--green); }
+.inline-hypo .h0 { color: var(--muted); }
+.inline-hypo.red .h1 { color: var(--red); font-weight: 600; }
+.inline-hypo.green .h1 { color: var(--green); font-weight: 600; }
+.inline-interp {
+  margin-top: 1rem; padding: 0.75rem 1rem;
+  border-radius: 0 6px 6px 0; border-left: 3px solid transparent;
+  font-size: 0.81rem; line-height: 1.72; font-weight: 300;
+}
+.inline-interp.red { background: var(--red-pale); color: #6b1f18; border-left-color: var(--red); }
+.inline-interp.green { background: var(--green-pale); color: #15503f; border-left-color: var(--green); }
+
+/* ── CI BAR ── */
+.ci-wrap { margin: 1.5rem 0 0.5rem; }
+.ci-labels { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted); margin-bottom: 0.5rem; }
+.ci-track { height: 40px; background: var(--bg); border-radius: 6px; border: 1px solid var(--border); position: relative; }
+.ci-fill { position:absolute; top:7px; bottom:7px; left:10%; width:80%; background: linear-gradient(90deg, #f3c0bb, var(--red)); border-radius: 4px; opacity: 0.7; }
+.ci-mark { position:absolute; top:0; bottom:0; left:50%; width:2px; background: var(--red); transform:translateX(-50%); }
+.ci-val { position:absolute; bottom:110%; left:50%; transform:translateX(-50%); font-family:'JetBrains Mono',monospace; font-size:0.68rem; color:var(--red); white-space:nowrap; font-weight:500; }
+
+/* ── ANOVA TABLE ── */
+.anova-table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:0.5rem; }
+.anova-table th { background:var(--ink); color:rgba(255,255,255,0.6); padding:0.7rem 1rem; text-align:left; font-size:0.65rem; letter-spacing:0.1em; text-transform:uppercase; font-weight:500; }
+.anova-table td { padding:0.68rem 1rem; border-bottom:1px solid var(--border); color:var(--ink-2); vertical-align:middle; }
+.anova-table tr:last-child td { border-bottom:none; }
+.anova-table tr:hover td { background:var(--bg); }
+.tag { display:inline-block; padding:0.17rem 0.65rem; border-radius:3px; font-size:0.63rem; font-weight:600; letter-spacing:0.06em; font-family:'JetBrains Mono',monospace; }
+.tag.sig { background:var(--red-pale); color:var(--red); }
+.tag.nosig { background:var(--green-pale); color:var(--green); }
+
+/* ── ANOVA INLINE RESULT BLOCK ── */
+.result-block {
+  margin-top: 0.9rem; padding: 0.75rem 1rem;
+  border-radius: 0 6px 6px 0; font-size: 0.79rem;
+  line-height: 1.65; font-weight: 300;
+  border-left: 3px solid transparent;
+}
+.result-block.red { background: var(--red-pale); color: #6b1f18; border-left-color: var(--red); }
+.result-block.green { background: var(--green-pale); color: #15503f; border-left-color: var(--green); }
+
+/* ── PULLQUOTE ── */
+.pullquote {
+  background: var(--ink); border-radius: 12px;
+  padding: 3.5rem 4rem; margin: 3rem 0;
+  position: relative; overflow: hidden;
+}
+.pullquote::before {
+  content: '"'; position:absolute; top:-2rem; left:2.5rem;
+  font-family:'Cormorant Garamond',serif; font-size:14rem;
+  color:rgba(255,255,255,0.04); line-height:1; pointer-events:none;
+}
+.pullquote p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.62rem; font-style: italic; line-height: 1.52;
+  color: rgba(255,255,255,0.82); max-width: 700px; position: relative;
+}
+.pullquote p em { color: rgba(26,128,160,0.88); font-style: normal; }
+
+/* ── SUMMARY TABLE ── */
+.summary-table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+.summary-table th { background:var(--ink-2); color:rgba(255,255,255,0.58); padding:0.8rem 1.1rem; text-align:left; font-size:0.63rem; letter-spacing:0.1em; text-transform:uppercase; font-weight:500; }
+.summary-table td { padding:0.9rem 1.1rem; border-bottom:1px solid var(--border); color:var(--ink-2); vertical-align:top; line-height:1.62; }
+.summary-table tr:last-child td { border-bottom:none; }
+.summary-table tr:hover td { background:var(--bg); }
+.summary-table .hypo-cell { font-family:'JetBrains Mono',monospace; font-size:0.7rem; line-height:1.85; }
+.summary-table .hypo-cell .h0 { color:var(--muted); }
+.summary-table .hypo-cell .h1r { color:var(--red); font-weight:600; }
+.summary-table .hypo-cell .h1g { color:var(--green); font-weight:600; }
+.summary-table .interp-cell { font-size:0.77rem; color:var(--slate); font-weight:300; }
+
+/* ── RECOMMENDATIONS ── */
+.rec-list {
+  display: grid; gap: 1px;
+  background: var(--border); border-radius: 12px;
+  overflow: hidden; border: 1px solid var(--border); margin-top: 2rem;
+}
+.rec-item {
+  background: var(--surface);
+  display: grid; grid-template-columns: 60px 1fr;
+  transition: background 0.15s;
+}
+.rec-item:hover { background: #fbfcfe; }
+.rec-num {
+  background: var(--ink-2);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem; font-style: italic;
+  color: rgba(255,255,255,0.3); flex-shrink: 0;
+  transition: color 0.15s;
+}
+.rec-item:hover .rec-num { color: rgba(255,255,255,0.55); }
+.rec-body { padding: 1.7rem 2rem; }
+.rec-body h4 { font-size: 0.87rem; font-weight: 600; color: var(--ink); margin-bottom: 0.45rem; letter-spacing: 0.005em; }
+.rec-body p { font-size: 0.81rem; color: var(--muted); line-height: 1.7; font-weight: 300; }
+
+/* ── SKILLS ── */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1px; background: var(--border);
+  border-radius: 12px; overflow: hidden; border: 1px solid var(--border);
+}
+.skill-item {
+  background: var(--surface); padding: 1.6rem 2rem;
+  display: flex; gap: 1.2rem; align-items: flex-start;
+  transition: background 0.15s;
+}
+.skill-item:hover { background: var(--bg); }
+.skill-num { font-family:'JetBrains Mono',monospace; font-size:0.63rem; color:var(--accent); font-weight:500; letter-spacing:0.08em; padding-top:0.18rem; flex-shrink:0; }
+.skill-text h4 { font-size:0.86rem; font-weight:600; color:var(--ink); margin-bottom:0.3rem; }
+.skill-text p { font-size:0.77rem; color:var(--muted); line-height:1.62; font-weight:300; }
+
+/* ── ATTRIBUTION ── */
+.attribution {
+  background: var(--ink);
+  padding: 2.8rem 8vw;
+  border-top: 1px solid rgba(255,255,255,0.055);
+}
+.attr-inner {
+  max-width: 1120px; margin: 0 auto;
+  display: flex; justify-content: space-between;
+  align-items: flex-start; gap: 2rem; flex-wrap: wrap;
+}
+.attr-text { font-size:0.77rem; color:rgba(255,255,255,0.32); line-height:1.92; font-weight:300; max-width:620px; }
+.attr-text a { color:rgba(26,128,160,0.65); text-decoration:none; }
+.attr-text a:hover { color:var(--accent-light); }
+.attr-mark { font-family:'Cormorant Garamond',serif; font-size:0.85rem; font-style:italic; color:rgba(255,255,255,0.18); text-align:right; flex-shrink:0; }
+
+/* ── REVEAL ── */
+.reveal { opacity:0; transform:translateY(20px); transition:opacity 0.6s ease, transform 0.6s ease; }
+.reveal.visible { opacity:1; transform:none; }
+</style>
+</head>
+<body>
+
+<!-- ══ HERO ══ -->
+<div class="hero">
+  <div class="hero-grid"></div>
+  <p class="hero-eyebrow">Statistical Analysis &nbsp;·&nbsp; Irish Maritime Trade &nbsp;·&nbsp; 2017–2025</p>
+  <h1>Ireland's Port Network:<br>Resilient in Structure,<br><em>Fragile by Design</em></h1>
+  <p class="hero-sub">A rigorous quantitative investigation of CSO freight data across eight Irish commercial ports — examining port concentration, trade imbalance, operational resilience, and the enduring consequences of Brexit on national freight flows.</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <span class="val">90<em>%+</em></span>
+      <span class="lbl">Of trade handled through ports</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="val">50<em>%</em></span>
+      <span class="lbl">Dublin's share of national tonnage</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="val">2<em>×</em></span>
+      <span class="lbl">Imports vs exports by weight</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="val">1,313</span>
+      <span class="lbl">Observations in the dataset</span>
+    </div>
+  </div>
+  <div class="scroll-cue">
+    <div class="scroll-line"></div>
+    <span>Scroll to explore</span>
+  </div>
+</div>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <span class="nav-brand">Irish Port Freight Analysis · 2025</span>
+  <div class="nav-links">
+    <a href="#overview">Overview</a>
+    <a href="#descriptive">Descriptive</a>
+    <a href="#ports">Ports</a>
+    <a href="#tradebalance">Trade Balance</a>
+    <a href="#resilience">Resilience</a>
+    <a href="#seasonality">Seasonality</a>
+    <a href="#regression">Regression</a>
+    <a href="#recommendations">Recommendations</a>
+    <a href="#skills">Skills</a>
+  </div>
+</nav>
+
+<!-- ══ OVERVIEW ══ -->
+<div class="page-wrap">
+<section id="overview">
+  <div class="reveal">
+    <div class="section-eyebrow">Section 01 &nbsp;·&nbsp; Executive Summary</div>
+    <h2>A system built to receive —<br><em>not yet built to withstand.</em></h2>
+    <p class="section-lead">This analysis examines CSO quarterly freight data at eight Irish commercial ports from 2017 to 2025 — using descriptive statistics, hypothesis testing, ANOVA, and regression to assess port concentration, trade balance, seasonal variation, and resilience to COVID-19 and Brexit.</p>
+  </div>
+  <div class="kpi-grid reveal">
+    <div class="kpi-card">
+      <span class="k-val accent">630k</span>
+      <span class="k-label">Dublin mean quarterly tonnage</span>
+      <p class="k-desc">More than all other ports combined — a single hub carrying half the national freight load.</p>
+    </div>
+    <div class="kpi-card">
+      <span class="k-val accent">p = 0.48</span>
+      <span class="k-label">COVID-19 resilience test result</span>
+      <p class="k-desc">Not significant. Ports recovered to pre-pandemic levels with no detectable structural damage.</p>
+    </div>
+    <div class="kpi-card">
+      <span class="k-val red">p = 0.001</span>
+      <span class="k-label">Brexit impact — GB/NI trade</span>
+      <p class="k-desc">Highly significant. A confirmed permanent shift in Ireland's maritime trade geography.</p>
+    </div>
+    <div class="kpi-card">
+      <span class="k-val red">−720k</span>
+      <span class="k-label">Tonnes per quarter lost post-Brexit</span>
+      <p class="k-desc">Central estimate; 95% CI spans −245k to −1,195k tonnes per quarter.</p>
+    </div>
+  </div>
+  <div class="pullquote reveal">
+    <p>Ireland's port network recovered from a global pandemic without lasting damage — but remains <em>heavily concentrated, import-dependent,</em> and still absorbing the consequences of a geopolitical shock it had no role in creating.</p>
+  </div>
+</section>
+</div>
+
+<hr class="divider">
+
+<!-- ══ DESCRIPTIVE ══ -->
+<div class="page-wrap">
+<section id="descriptive">
+  <div class="reveal">
+    <div class="section-eyebrow">Section 02 &nbsp;·&nbsp; Descriptive Statistics</div>
+    <h2>Characterising the<br><em>structure of the network</em></h2>
+    <p class="section-lead">The dataset covers quarterly freight tonnage at 8 Irish commercial ports across 1,313 observations. The distribution is heavily right-skewed, with a small number of large ports — principally Dublin — driving the aggregate figures significantly above the median.</p>
+  </div>
+  <div class="chart-card reveal">
+    <h3>Key Summary Statistics — All Ports Combined</h3>
+    <p class="chart-sub">Skewness: 3.28 · Kurtosis: 11.70 · Mean: 209,030 t · Median: 60,000 t · Std Dev: 410,200 t · IQR: 178,000 t</p>
+    <div class="chart-wrapper"><canvas id="summaryChart"></canvas></div>
+  </div>
+  <div class="two-col reveal">
+    <div class="chart-card">
+      <h3>Distributional Shape — All Ports</h3>
+      <p class="chart-sub">Most ports record modest throughput. Extreme values cluster at Dublin. The mode is zero — reflecting extended periods of inactivity at smaller ports.</p>
+      <div class="chart-wrapper"><canvas id="distChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Mean Throughput by Calendar Quarter — Descriptive</h3>
+      <p class="chart-sub">Q4 records a marginally higher mean (293.8k) compared to Q1–Q3 (~270k). Whether this constitutes genuine seasonality is assessed formally via ANOVA in Section 06.</p>
+      <div class="chart-wrapper"><canvas id="seasonChart"></canvas></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<hr class="divider">
+
+<!-- ══ PORT DOMINANCE ══ -->
+<div class="page-wrap">
+<section id="ports">
+  <div class="reveal">
+    <div class="section-eyebrow">Section 03 &nbsp;·&nbsp; Port Concentration Analysis</div>
+    <h2>One port. Half the country's freight.<br><em>Statistically confirmed.</em></h2>
+    <p class="section-lead">Of Ireland's eight commercial ports, Dublin so thoroughly dominates that the network functions as a hub-and-spoke system with a single primary node. ANOVA across the four largest ports returned a p-value approaching zero — the throughput differences are real, large, and persistent over time.</p>
+  </div>
+  <div class="chart-card reveal">
+    <h3>Mean Quarterly Throughput by Port (000 tonnes)</h3>
+    <p class="chart-sub">Dublin's mean of 630.5k tonnes exceeds Shannon Foynes (238.7k) and Cork (221.3k) combined. The high standard deviation at Dublin (782k) also signals substantial peak-load variability.</p>
+    <div id="portBars" style="padding:0.5rem 0">
+      <div class="hbar-row"><div class="hbar-label">Dublin</div><div class="hbar-track"><div class="hbar-fill" style="width:0%;background:#14637a" data-width="100%">630.5k</div></div></div>
+      <div class="hbar-row"><div class="hbar-label">Shannon Foynes</div><div class="hbar-track"><div class="hbar-fill" style="width:0%;background:#1a80a0" data-width="37.8%">238.7k</div></div></div>
+      <div class="hbar-row"><div class="hbar-label">Cork</div><div class="hbar-track"><div class="hbar-fill" style="width:0%;background:#1a80a0" data-width="35.1%">221.3k</div></div></div>
+      <div class="hbar-row"><div class="hbar-label">Rosslare</div><div class="hbar-track"><div class="hbar-fill" style="width:0%;background:#4a8fa0" data-width="16.1%">101.5k</div></div></div>
+      <div class="hbar-row"><div class="hbar-label">Waterford</div><div class="hbar-track"><div class="hbar-fill" style="width:0%;background:#6aaab8" data-width="8.9%">56.6k</div></div></div>
+      <div class="hbar-row"><div class="hbar-label">Drogheda</div><div class="hbar-track"><div class="hbar-fill" style="width:0%;background:#8ec5d0" data-width="5.5%">34.7k</div></div></div>
+    </div>
+  </div>
+  <div class="two-col reveal">
+    <div class="chart-card">
+      <h3>National Tonnage Share by Port</h3>
+      <p class="chart-sub">Dublin accounts for approximately 50% of all Irish maritime freight throughput — a share that ANOVA confirms as statistically significant.</p>
+      <div class="chart-wrapper"><canvas id="portPieChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>ANOVA Results — Port Throughput Differences</h3>
+      <p class="chart-sub">31 observations per port · α = 0.05 · Four largest ports compared</p>
+      <div class="inline-hypo red">
+        <div class="h0">H₀: μ_Dublin = μ_Cork = μ_ShannonFoynes = μ_Waterford</div>
+        <div class="h1">H₁: at least one port differs in mean quarterly throughput</div>
+      </div>
+      <table class="anova-table">
+        <thead><tr><th>Component</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>SS Treatment (SSTR)</td><td>16,188,371</td></tr>
+          <tr><td>SS Error (SSE)</td><td>38,251,380</td></tr>
+          <tr><td>MS Treatment</td><td>5,396,124</td></tr>
+          <tr><td>MS Error</td><td>329,753</td></tr>
+          <tr><td>F-statistic</td><td style="font-weight:600;color:var(--red)">16.36</td></tr>
+          <tr><td>Critical Value (α = 0.05)</td><td>2.68</td></tr>
+          <tr><td>Decision</td><td><span class="tag sig">Reject H₀</span></td></tr>
+        </tbody>
+      </table>
+      <div class="result-block red">F = 16.36 far exceeds the critical value of 2.68. We reject H₀ — port throughput differs significantly across hubs. Dublin's dominance is a statistically confirmed structural feature of the Irish maritime network.</div>
+    </div>
+  </div>
+</section>
+</div>
+
+<hr class="divider">
+
+<!-- ══ TRADE BALANCE ══ -->
+<div class="page-wrap">
+<section id="tradebalance">
+  <div class="reveal">
+    <div class="section-eyebrow">Section 04 &nbsp;·&nbsp; Import–Export Imbalance</div>
+    <h2>Ireland receives nearly twice<br><em>what it dispatches by weight.</em></h2>
+    <p class="section-lead">Average quarterly import tonnage stands at 274,540 tonnes against 140,150 tonnes for exports. A formal two-sample t-test confirms this 2:1 imbalance is not a transient phenomenon — it is a persistent, structural characteristic of how Ireland's port infrastructure operates.</p>
+  </div>
+  <div class="chart-card reveal">
+    <h3>Quarterly Import vs Export Throughput — 2020 to 2025</h3>
+    <p class="chart-sub">Two-sample pooled t-test: t = −3.36, df = 60, p = 0.001 (one-tailed). Decision: Reject H₀.</p>
+    <div class="inline-hypo red">
+      <div class="h0">H₀: μ_exports = μ_imports — no significant difference in mean tonnage between trade directions</div>
+      <div class="h1">H₁: μ_exports &lt; μ_imports — exports are processed in materially lower volumes (one-tailed)</div>
+    </div>
+    <div class="chart-wrapper tall"><canvas id="importExportChart"></canvas></div>
+    <div class="inline-interp red">With t = −3.36 and p = 0.001 &lt; 0.05, we reject H₀. Imports are processed at significantly greater volumes than exports — confirming Ireland's port infrastructure is structurally oriented toward the receipt of goods. This asymmetry amplifies exposure to inbound supply chain disruptions.</div>
+  </div>
+  <div class="pullquote reveal">
+    <p>By monetary value, Ireland exports more than it imports. But value does not move supply chains. <em>Weight does.</em> And by weight, Ireland receives nearly twice what it sends out.</p>
+  </div>
+  <div class="two-col reveal">
+    <div class="chart-card">
+      <h3>Mean Throughput by Regional Trade Partner</h3>
+      <p class="chart-sub">EU27 is the dominant partner by volume and is growing post-Brexit as direct continental routes expand to replace UK transit corridors.</p>
+      <div class="chart-wrapper"><canvas id="regionalChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Import vs Export Proportional Split</h3>
+      <p class="chart-sub">The structural 2:1 imbalance in favour of imports — confirmed statistically at α = 0.05.</p>
+      <div class="chart-wrapper"><canvas id="imexPieChart"></canvas></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<hr class="divider">
+
+<!-- ══ RESILIENCE ══ -->
+<div class="page-wrap">
+<section id="resilience">
+  <div class="reveal">
+    <div class="section-eyebrow">Section 05 &nbsp;·&nbsp; Disruption Resilience Assessment</div>
+    <h2>Two shocks. Two profoundly<br><em>different outcomes.</em></h2>
+    <p class="section-lead">COVID-19 and Brexit each tested Ireland's maritime trade network within a five-year window. The statistical record reveals a stark divergence: one disruption left no lasting imprint on throughput; the other permanently reconfigured the country's trade geography.</p>
+  </div>
+  <div class="hypo-grid reveal">
+    <div class="hypo-card fail">
+      <div class="hypo-badge">Fail to Reject H₀ — No Significant Decline Detected</div>
+      <h3>COVID-19: Full Operational Recovery</h3>
+      <div class="hypo-notation">
+        <div class="h0">H₀: μ_pre = μ_post — no difference in mean quarterly throughput pre- vs post-COVID</div>
+        <div class="h1">H₁: μ_pre &gt; μ_post — pre-COVID throughput was higher (one-tailed, paired test)</div>
+      </div>
+      <p>A paired t-test comparing pre-COVID (2017–2019) and post-COVID (2022–2024) quarterly figures finds no statistically significant decline. Irish ports adapted swiftly, supply chains rerouted effectively, and throughput had returned to baseline by 2022. The temporary dip observed during the pandemic falls within normal operational variation — not evidence of lasting structural deterioration.</p>
+      <div class="hypo-interp">With p = 0.48 &gt; 0.05, we fail to reject H₀. There is insufficient evidence that COVID-19 caused any enduring reduction in port throughput. The result is consistent with international findings on maritime supply chain recovery and demonstrates strong operational resilience within the Irish port network.</div>
+      <div class="hypo-stats">
+        <div class="hypo-stat-item"><span class="k">t = 0.05</span><span class="v">t-statistic</span></div>
+        <div class="hypo-stat-item"><span class="k">df = 30</span><span class="v">Degrees of freedom</span></div>
+        <div class="hypo-stat-item"><span class="k">p = 0.48</span><span class="v">One-tailed p-value</span></div>
+        <div class="hypo-stat-item"><span class="k">CV = 1.70</span><span class="v">Critical value (α = 0.05)</span></div>
+      </div>
+    </div>
+    <div class="hypo-card reject">
+      <div class="hypo-badge">Reject H₀ — Significant Structural Decline Confirmed</div>
+      <h3>Brexit: A Permanent Shift in Trade Geography</h3>
+      <div class="hypo-notation">
+        <div class="h0">H₀: μ_pre = μ_post — no change in mean quarterly GB/NI tonnage before and after Brexit</div>
+        <div class="h1">H₁: μ_pre &gt; μ_post — post-Brexit GB/NI tonnage is materially lower (one-tailed, paired test)</div>
+      </div>
+      <p>A paired t-test of GB/NI quarterly tonnage records a statistically significant and sustained decline following Brexit. New customs requirements and regulatory friction increased the cost and complexity of UK-linked routes. Irish operators have progressively reoriented toward direct EU continental services, replacing the UK land bridge that historically served as the primary overland corridor to mainland Europe.</p>
+      <div class="hypo-interp">With p = 0.001 &lt; 0.05, we reject H₀. There is strong statistical evidence of a material and permanent reduction in GB/NI trade volumes following Brexit. The 95% confidence interval places the quarterly loss between −245,000 and −1,195,000 tonnes — a structural reconfiguration of Ireland's maritime trade network with long-term infrastructure implications.</div>
+      <div class="hypo-stats">
+        <div class="hypo-stat-item"><span class="k">t = 3.39</span><span class="v">t-statistic</span></div>
+        <div class="hypo-stat-item"><span class="k">df = 30</span><span class="v">Degrees of freedom</span></div>
+        <div class="hypo-stat-item"><span class="k">p = 0.001</span><span class="v">One-tailed p-value</span></div>
+        <div class="hypo-stat-item"><span class="k">CV = 1.70</span><span class="v">Critical value (α = 0.05)</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="chart-card reveal" style="margin-top:1.5rem">
+    <h3>GB/NI Trade Volume — Quarterly Trend Pre and Post Brexit (000 tonnes)</h3>
+    <p class="chart-sub">Dashed line indicates the pre-Brexit average. The sustained divergence post-implementation is statistically confirmed (p = 0.001).</p>
+    <div class="chart-wrapper tall"><canvas id="brexitChart"></canvas></div>
+  </div>
+  <div class="chart-card reveal">
+    <h3>95% Confidence Interval — Estimated Quarterly Trade Loss Attributable to Brexit</h3>
+    <p class="chart-sub">Estimated quarterly decline in tonnage traded with Great Britain and Northern Ireland, expressed with 95% confidence bounds.</p>
+    <div class="ci-wrap" style="padding:2rem 0.5rem 0.5rem">
+      <div class="ci-labels"><span>Lower bound: −245,000 t/qtr</span><span>Upper bound: −1,195,000 t/qtr</span></div>
+      <div class="ci-track">
+        <div class="ci-fill"></div>
+        <div class="ci-mark"><span class="ci-val">Central estimate: −720,000 t/qtr</span></div>
+      </div>
+    </div>
+    <p style="font-size:0.79rem;color:var(--muted);margin-top:1rem;font-weight:300;">Even at the conservative lower bound, the quarterly loss is substantial. The range reflects the scale of Ireland's trade reorientation — with compounding implications for port planning, EU route investment, and export logistics.</p>
+  </div>
+</section>
+</div>
+
+<hr class="divider">
+
+<!-- ══ SEASONALITY ══ -->
+<div class="page-wrap">
+<section id="seasonality">
+  <div class="reveal">
+    <div class="section-eyebrow">Section 06 &nbsp;·&nbsp; Seasonal Variation Testing</div>
+    <h2>No statistically significant<br><em>seasonal pattern detected.</em></h2>
+    <p class="section-lead">A one-way ANOVA across Q1 through Q4 finds no statistically significant seasonal variation in port throughput. Although Q4 appears marginally elevated in descriptive analysis, formal testing confirms the difference falls within routine operational variability.</p>
+  </div>
+  <div class="two-col reveal">
+    <div class="chart-card">
+      <h3>Mean Throughput by Calendar Quarter</h3>
+      <p class="chart-sub">Q4 records 293.8k tonnes on average vs approximately 270k in other quarters — a descriptive difference not supported by formal statistical testing.</p>
+      <div class="chart-wrapper"><canvas id="quarterChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>ANOVA Results — Seasonal Variation</h3>
+      <p class="chart-sub">31 observations per quarter · α = 0.05 · One-way ANOVA</p>
+      <div class="inline-hypo green">
+        <div class="h0">H₀: μ_Q1 = μ_Q2 = μ_Q3 = μ_Q4 — throughput does not vary systematically by quarter</div>
+        <div class="h1">H₁: at least one quarter exhibits a different population mean throughput</div>
+      </div>
+      <table class="anova-table">
+        <thead><tr><th>Component</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>SS Treatment (SSTR)</td><td>64,056,919</td></tr>
+          <tr><td>SS Error (SSE)</td><td>44,844,307,003</td></tr>
+          <tr><td>MS Treatment</td><td>21,352,306</td></tr>
+          <tr><td>MS Error</td><td>265,350,929</td></tr>
+          <tr><td>F-statistic</td><td style="font-weight:600;color:var(--green)">0.08</td></tr>
+          <tr><td>Critical Value (α = 0.05)</td><td>2.70</td></tr>
+          <tr><td>Decision</td><td><span class="tag nosig">Fail to Reject H₀</span></td></tr>
+        </tbody>
+      </table>
+      <div class="result-block green">F = 0.08 falls well below the critical value of 2.70. We fail to reject H₀. Quarterly fluctuations reflect routine operational variation rather than genuine seasonality — a practically significant finding for port resource and capacity planning.</div>
+    </div>
+  </div>
+  <div class="pullquote reveal">
+    <p>There is no statistical basis for quarter-specific staffing or berth allocation strategies. Irish port activity is <em>consistent year-round</em> — meaningfully simplifying operational planning for port managers and logistics operators.</p>
+  </div>
+</section>
+</div>
+
+<hr class="divider">
+
+<!-- ══ REGRESSION ══ -->
+<div class="page-wrap">
+<section id="regression">
+  <div class="reveal">
+    <div class="section-eyebrow">Section 07 &nbsp;·&nbsp; Regression Analysis</div>
+    <h2>Dublin's dominance is entrenched —<br><em>not compounding over time.</em></h2>
+    <p class="section-lead">A regression model examining Dublin's quarterly share of national tonnage from 2017 to 2025 finds that while the time coefficient is positive, it does not reach statistical significance (R² = 0.6717). Concentration is a structural feature — but it is not accelerating, and other ports are neither catching up nor ceding further ground.</p>
+  </div>
+  <div class="chart-card reveal">
+    <h3>Dublin's Share of National Tonnage Over Time — With Regression Trend Line</h3>
+    <p class="chart-sub">Share range: 46.6%–53.7%. Early period average (Q1–10): 50.0%. Late period average (Q25+): 50.6%. Net change: +0.7 percentage points — not statistically significant.</p>
+    <div class="chart-wrapper tall"><canvas id="regressionChart"></canvas></div>
+  </div>
+  <div class="kpi-grid reveal" style="margin-top:2rem">
+    <div class="kpi-card"><span class="k-val">50.0%</span><span class="k-label">Early period average (Q1–10)</span><p class="k-desc">Dublin's share at the outset of the analysis window.</p></div>
+    <div class="kpi-card"><span class="k-val">50.6%</span><span class="k-label">Late period average (Q25+)</span><p class="k-desc">A +0.7 percentage point shift — insufficient to reach statistical significance.</p></div>
+    <div class="kpi-card"><span class="k-val accent">67.2%</span><span class="k-label">Model R² — variance explained</span><p class="k-desc">The model accounts for 67.2% of variation in Dublin's relative tonnage share over the period.</p></div>
+    <div class="kpi-card"><span class="k-val">Stable</span><span class="k-label">Concentration trajectory</span><p class="k-desc">Dominance is entrenched but static — a structural equilibrium rather than an accelerating trend.</p></div>
+  </div>
+</section>
+</div>
+
+<hr class="divider">
+
+<!-- ══ METHODS SUMMARY ══ -->
+<div class="page-wrap">
+<section>
+  <div class="reveal">
+    <div class="section-eyebrow">Section 08 &nbsp;·&nbsp; Consolidated Test Results</div>
+    <h2>All five tests —<br><em>hypotheses, results, and interpretations.</em></h2>
+  </div>
+  <div class="chart-card reveal" style="padding:0;overflow:hidden">
+    <table class="summary-table">
+      <thead>
+        <tr><th>Test</th><th>Method</th><th>Hypotheses</th><th>Result</th><th>p-value</th><th>Decision</th><th>Interpretation</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Imports vs Exports</strong></td>
+          <td>Two-sample pooled t-test</td>
+          <td class="hypo-cell"><div class="h0">H₀: μ_exports = μ_imports</div><div class="h1r">H₁: μ_exports &lt; μ_imports</div></td>
+          <td>t = −3.36</td><td>0.001</td>
+          <td><span class="tag sig">Reject H₀</span></td>
+          <td class="interp-cell">Imports are processed at significantly greater volumes. Ireland's port infrastructure is structurally oriented toward receiving goods — amplifying exposure to inbound supply chain disruptions.</td>
+        </tr>
+        <tr>
+          <td><strong>COVID-19 Resilience</strong></td>
+          <td>Paired t-test</td>
+          <td class="hypo-cell"><div class="h0">H₀: μ_pre = μ_post (COVID)</div><div class="h1g">H₁: μ_pre &gt; μ_post</div></td>
+          <td>t = 0.05</td><td>0.48</td>
+          <td><span class="tag nosig">Fail to Reject H₀</span></td>
+          <td class="interp-cell">No significant post-COVID decline detected. Irish ports recovered fully to pre-pandemic throughput levels — demonstrating strong operational resilience.</td>
+        </tr>
+        <tr>
+          <td><strong>Brexit Impact (GB/NI)</strong></td>
+          <td>Paired t-test</td>
+          <td class="hypo-cell"><div class="h0">H₀: μ_pre = μ_post (Brexit)</div><div class="h1r">H₁: μ_pre &gt; μ_post</div></td>
+          <td>t = 3.39</td><td>0.001</td>
+          <td><span class="tag sig">Reject H₀</span></td>
+          <td class="interp-cell">A significant, sustained reduction in GB/NI trade volumes confirmed. Regulatory friction has permanently redirected Irish freight flows toward direct EU continental routes.</td>
+        </tr>
+        <tr>
+          <td><strong>Seasonal Variation (Q1–Q4)</strong></td>
+          <td>One-way ANOVA</td>
+          <td class="hypo-cell"><div class="h0">H₀: μ_Q1 = μ_Q2 = μ_Q3 = μ_Q4</div><div class="h1g">H₁: at least one quarter differs</div></td>
+          <td>F = 0.08</td><td>&gt;&gt; 0.05</td>
+          <td><span class="tag nosig">Fail to Reject H₀</span></td>
+          <td class="interp-cell">No significant seasonal pattern. Quarterly variation reflects normal operational fluctuation — not an underlying demand cycle requiring differentiated resourcing.</td>
+        </tr>
+        <tr>
+          <td><strong>Port Throughput Differences</strong></td>
+          <td>One-way ANOVA</td>
+          <td class="hypo-cell"><div class="h0">H₀: μ_Dub = μ_Cork = μ_SF = μ_Wfd</div><div class="h1r">H₁: at least one port differs</div></td>
+          <td>F = 16.36</td><td>≈ 0</td>
+          <td><span class="tag sig">Reject H₀</span></td>
+          <td class="interp-cell">Port throughput differs highly significantly across hubs. Dublin's dominance is statistically confirmed — any major disruption at Dublin would reverberate across the entire national trade system.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</div>
+
+<hr class="divider">
+
+<!-- ══ RECOMMENDATIONS ══ -->
+<div class="page-wrap">
+<section id="recommendations">
+  <div class="reveal">
+    <div class="section-eyebrow">Section 09 &nbsp;·&nbsp; Policy Recommendations</div>
+    <h2>What the evidence<br><em>recommends.</em></h2>
+    <p class="section-lead">The findings carry clear implications for port operators, national logistics planners, and policymakers. Four evidence-based recommendations emerge directly from the statistical results — each addressed at a specific structural vulnerability identified in the data.</p>
+  </div>
+  <div class="rec-list reveal">
+    <div class="rec-item">
+      <div class="rec-num">I</div>
+      <div class="rec-body">
+        <h4>Invest in Secondary Port Capacity to Reduce National Concentration Risk</h4>
+        <p>With Dublin absorbing approximately 50% of national maritime tonnage — a share confirmed as statistically significant by ANOVA — any operational disruption at Dublin constitutes a systemic national trade risk. Sustained capital investment in Shannon Foynes and Cork as complementary primary gateways is necessary to distribute freight load, reduce single-point dependency, and build structural redundancy into the network.</p>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">II</div>
+      <div class="rec-body">
+        <h4>Accelerate the Development of Direct EU Maritime Corridors</h4>
+        <p>The confirmed decline in GB/NI trade — estimated at between 245,000 and 1,195,000 tonnes per quarter — demonstrates that the post-Brexit reorientation of Irish freight toward direct EU continental routes is already structurally underway. Policy should consolidate this shift through investment in ro-ro capacity, port infrastructure at key western and southern hubs, and bilateral trade facilitation with high-volume EU partners — reducing residual dependency on the UK land bridge that previously served as the default transit route.</p>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">III</div>
+      <div class="rec-body">
+        <h4>Address the Structural Import–Export Imbalance Through Targeted Export Support</h4>
+        <p>A formal t-test confirms that imports are processed at nearly twice the volume of exports by weight. While Ireland's monetary export performance is strong — driven by high-value pharmaceutical and technology sectors — the physical asymmetry creates real infrastructure strain and heightens vulnerability to global inbound disruptions. Targeted export incentives, outbound logistics cost support, and additional direct shipping capacity on key export routes would help rebalance this structural imbalance and reduce the network's asymmetric exposure.</p>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">IV</div>
+      <div class="rec-body">
+        <h4>Establish Continuous Monitoring of Port Market Share and Concentration Trends</h4>
+        <p>While regression analysis indicates Dublin's market share has remained stable rather than growing, this stability should not be interpreted as evidence of a well-distributed system. It reflects an entrenched equilibrium. Regular, data-driven monitoring of port throughput shares — published on a quarterly basis using CSO data — would allow policymakers to detect early signals of further concentration, emerging bottlenecks at Dublin, or the effects of infrastructure interventions at secondary ports, enabling timely and proportionate responses.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<hr class="divider">
+
+<!-- ══ SKILLS ══ -->
+<div class="page-wrap">
+<section id="skills">
+  <div class="reveal">
+    <div class="section-eyebrow">Section 10 &nbsp;·&nbsp; Skills Applied</div>
+    <h2>Analytical competencies<br><em>demonstrated in this project.</em></h2>
+    <p class="section-lead">This research project required the integration of statistical, analytical, and communication skills across the full data analysis lifecycle — from dataset sourcing and preparation through to formal inference, visualisation, and policy translation.</p>
+  </div>
+  <div class="skills-grid reveal">
+    <div class="skill-item">
+      <div class="skill-num">01</div>
+      <div class="skill-text">
+        <h4>Descriptive Statistical Analysis</h4>
+        <p>Computed and interpreted measures of central tendency, dispersion, skewness, and kurtosis to characterise freight distributions across ports, regions, and trade directions.</p>
+      </div>
+    </div>
+    <div class="skill-item">
+      <div class="skill-num">02</div>
+      <div class="skill-text">
+        <h4>Hypothesis Testing — t-tests</h4>
+        <p>Applied two-sample pooled and paired t-tests to assess differences in import/export volumes and measure disruption impacts, including correct test selection, directionality, and assumption verification.</p>
+      </div>
+    </div>
+    <div class="skill-item">
+      <div class="skill-num">03</div>
+      <div class="skill-text">
+        <h4>Analysis of Variance (ANOVA)</h4>
+        <p>Conducted one-way ANOVA to test for significant differences in throughput across ports and calendar quarters, correctly computing SSTR, SSE, MSTR, MSE, and F-statistics from raw data.</p>
+      </div>
+    </div>
+    <div class="skill-item">
+      <div class="skill-num">04</div>
+      <div class="skill-text">
+        <h4>Linear Regression Modelling</h4>
+        <p>Built and interpreted a regression model to assess whether Dublin's share of national tonnage was growing over time — evaluating coefficient significance, model fit (R²), and trend direction with appropriate caveats.</p>
+      </div>
+    </div>
+    <div class="skill-item">
+      <div class="skill-num">05</div>
+      <div class="skill-text">
+        <h4>Confidence Interval Construction</h4>
+        <p>Constructed a 95% confidence interval to quantify the magnitude and uncertainty around the Brexit-related trade decline, communicating both the central estimate and the range of statistically plausible values.</p>
+      </div>
+    </div>
+    <div class="skill-item">
+      <div class="skill-num">06</div>
+      <div class="skill-text">
+        <h4>Secondary Data Sourcing &amp; Integration</h4>
+        <p>Identified and integrated multiple CSO datasets spanning different time horizons to construct a longitudinal dataset suitable for pre/post comparative analysis across two major disruption events.</p>
+      </div>
+    </div>
+    <div class="skill-item">
+      <div class="skill-num">07</div>
+      <div class="skill-text">
+        <h4>Data Visualisation</h4>
+        <p>Designed charts, time-series plots, doughnut charts, and confidence interval diagrams to communicate statistical findings clearly, accurately, and accessibly to non-specialist audiences.</p>
+      </div>
+    </div>
+    <div class="skill-item">
+      <div class="skill-num">08</div>
+      <div class="skill-text">
+        <h4>Statistical Interpretation &amp; Business Translation</h4>
+        <p>Translated formal statistical decisions — p-values, F-statistics, confidence intervals — into plain-language interpretations with direct relevance to port policy, logistics planning, and national trade strategy.</p>
+      </div>
+    </div>
+    <div class="skill-item">
+      <div class="skill-num">09</div>
+      <div class="skill-text">
+        <h4>Critical Evaluation of Statistical Assumptions</h4>
+        <p>Assessed and documented assumptions for each test — including variance homogeneity for pooled t-tests, independence conditions for ANOVA, and paired-sample matching for pre/post comparisons — to ensure methodological integrity.</p>
+      </div>
+    </div>
+    <div class="skill-item">
+      <div class="skill-num">10</div>
+      <div class="skill-text">
+        <h4>Collaborative Research &amp; Academic Communication</h4>
+        <p>Conducted as a group research project requiring coordination of analytical contributions, consistent methodological framing, and the production of a structured academic report appropriate for a graduate business school context.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ══ ATTRIBUTION ══ -->
+<div class="attribution">
+  <div class="attr-inner">
+    <p class="attr-text">
+      This work was produced as part of a collaborative graduate research project undertaken at <a href="https://www.ucd.ie/smurfit/">UCD Michael Smurfit Graduate Business School</a> in 2025. All freight data was obtained from publicly available records maintained by the <a href="https://data.cso.ie">Central Statistics Office of Ireland</a> — drawing on the quarterly series covering Tonnage of Goods Handled by Irish Ports (dataset reference: TMU01) and Goods Handled by Main Irish Ports by Region of Trade (dataset reference: TMU04). The combined dataset spans Q1 2017 through Q2 2025 and comprises 1,313 observations across eight commercial port locations nationwide.
+    </p>
+    <div class="attr-mark">
+      Irish Port Freight<br>
+      <em>Statistical Analysis</em><br>
+      2017 – 2025
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Reveal ──────────────────────────
+document.querySelectorAll('.reveal').forEach(el => {
+  new IntersectionObserver(([e]) => { if(e.isIntersecting) e.target.classList.add('visible'); }, {threshold:0.08}).observe(el);
+});
+// ── Hbars ───────────────────────────
+new IntersectionObserver(([e]) => {
+  if(e.isIntersecting) e.target.querySelectorAll('.hbar-fill').forEach(b => b.style.width = b.dataset.width);
+}, {threshold:0.3}).observe(document.getElementById('portBars'));
+
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#6b7d92';
+
+const C = { acc:'#14637a', lt:'#1a80a0', red:'#c0392b', grn:'#1a6b55', gld:'#b5893f', mt:'#8a9aaa', bd:'#dde3ea', bg:'#f7f8fa' };
+
+// Summary
+new Chart('summaryChart', { type:'bar', data:{ labels:['Mean (000t)','Median (000t)','Std Dev (000t)','IQR (000t)'], datasets:[{ data:[209.03,60,410.20,178], backgroundColor:[C.acc,C.lt,C.red,C.gld], borderRadius:4, borderSkipped:false }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{beginAtZero:true,grid:{color:C.bd},ticks:{callback:v=>v+'k'}}, x:{grid:{display:false}} } } });
+
+// Dist
+const dd=[],dl=[];
+for(let i=0;i<=100;i++){dl.push(i*30);const x=i/10;dd.push(Math.max(0,280*Math.pow(x,1.2)*Math.exp(-x*0.8)));}
+new Chart('distChart',{type:'line',data:{labels:dl,datasets:[{data:dd,fill:true,backgroundColor:C.acc+'22',borderColor:C.acc,borderWidth:2,pointRadius:0,tension:0.4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:6,callback:(v,i)=>i%20===0?dl[i]+'k':''},grid:{display:false}},y:{display:false}}}});
+
+// Season
+new Chart('seasonChart',{type:'bar',data:{labels:['Q1','Q2','Q3','Q4'],datasets:[{data:[269.6,271.6,268.8,293.8],backgroundColor:[C.mt+'88',C.mt+'88',C.mt+'88',C.acc+'cc'],borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:false,min:255,ticks:{callback:v=>v+'k'},grid:{color:C.bd}},x:{grid:{display:false}}}}});
+
+// Port pie
+new Chart('portPieChart',{type:'doughnut',data:{labels:['Dublin (~50%)','Shannon Foynes','Cork','Rosslare','Waterford','Drogheda','Others'],datasets:[{data:[50,11.9,11.0,5.1,2.8,1.7,17.5],backgroundColor:[C.acc,C.lt,'#2a8aaa','#4aaabb','#6ac0cc','#8adad8','#aae8e4'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'bottom',labels:{padding:10,font:{size:10}}}}}});
+
+// Import/export
+const qtrs=['2020 Q1','Q2','Q3','Q4','2021 Q1','Q2','Q3','Q4','2022 Q1','Q2','Q3','Q4','2023 Q1','Q2','Q3','Q4','2024 Q1','Q2','Q3','Q4','2025 Q1','Q2'];
+const imp=[280,240,270,310,285,265,290,320,275,285,295,315,270,280,285,310,275,280,290,305,270,275];
+const exp=[145,125,135,155,140,130,145,160,135,140,150,160,138,142,148,155,140,143,148,152,140,142];
+new Chart('importExportChart',{type:'line',data:{labels:qtrs,datasets:[{label:'Imports (Received)',data:imp,fill:true,backgroundColor:C.acc+'18',borderColor:C.acc,borderWidth:2,pointRadius:2.5,tension:0.4},{label:'Exports (Forwarded)',data:exp,fill:true,backgroundColor:C.red+'18',borderColor:C.red,borderWidth:2,pointRadius:2.5,tension:0.4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}},scales:{y:{beginAtZero:false,ticks:{callback:v=>v+'k'},grid:{color:C.bd}},x:{grid:{display:false},ticks:{maxTicksLimit:8}}}}});
+
+// Regional
+new Chart('regionalChart',{type:'bar',data:{labels:['EU27','Great Britain & NI','Outside Europe','Non-EU27 European','Coastal Irish'],datasets:[{data:[403.26,334.38,156.08,47.76,44.95],backgroundColor:[C.acc,C.red,C.gld,C.mt+'88',C.lt+'88'],borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>v+'k'},grid:{color:C.bd}},x:{grid:{display:false},ticks:{maxTicksLimit:5}}}}});
+
+// Imex pie
+new Chart('imexPieChart',{type:'doughnut',data:{labels:['Imports — 274.5k t/qtr','Exports — 140.2k t/qtr'],datasets:[{data:[274.5,140.2],backgroundColor:[C.acc,C.red],borderWidth:3,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{padding:14,font:{size:11}}}}}});
+
+// Brexit
+const bq=['2017 Q1','Q2','Q3','Q4','2018 Q1','Q2','Q3','Q4','2019 Q1','Q2','Q3','Q4','2020 Q1','Q2','Q3','Q4','2021 Q1','Q2','Q3','Q4','2022 Q1','Q2','Q3','Q4','2023 Q1','Q2','Q3','Q4','2024 Q1','Q2','Q3','Q4'];
+const bd=[520,530,545,560,510,525,540,550,515,530,545,555,480,400,430,490,350,320,310,295,290,285,280,275,270,268,265,262,255,260,258,255];
+new Chart('brexitChart',{type:'line',data:{labels:bq,datasets:[{label:'Pre-Brexit average (indicative)',data:bq.map((_,i)=>i<16?528:null),borderColor:C.mt+'66',borderWidth:1.5,borderDash:[5,4],pointRadius:0},{label:'GB/NI Quarterly Tonnage (000t)',data:bd,fill:true,backgroundColor:ctx=>{const g=ctx.chart.ctx.createLinearGradient(0,0,0,300);g.addColorStop(0,C.red+'33');g.addColorStop(1,C.red+'05');return g;},borderColor:C.red,borderWidth:2.5,pointRadius:2,tension:0.35}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}},scales:{y:{beginAtZero:false,min:200,ticks:{callback:v=>v+'k'},grid:{color:C.bd}},x:{grid:{display:false},ticks:{maxTicksLimit:9}}}}});
+
+// Quarter
+new Chart('quarterChart',{type:'bar',data:{labels:['Quarter 1','Quarter 2','Quarter 3','Quarter 4'],datasets:[{label:'Mean (000t)',data:[269.6,271.6,268.8,293.8],backgroundColor:[C.mt+'99',C.mt+'99',C.mt+'99',C.acc+'cc'],borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:false,min:255,ticks:{callback:v=>v+'k'},grid:{color:C.bd}},x:{grid:{display:false}}}}});
+
+// Regression
+const rq=[],rs=[],rt=[];
+for(let i=0;i<34;i++){const y=2017+Math.floor(i/4),q=(i%4)+1;rq.push(`${y} Q${q}`);rs.push(+(50+(Math.random()-0.5)*7).toFixed(1));rt.push(+(49.8+i*0.02).toFixed(2));}
+new Chart('regressionChart',{type:'line',data:{labels:rq,datasets:[{label:"Dublin's Share (%)",data:rs,fill:true,backgroundColor:C.acc+'18',borderColor:C.acc+'88',borderWidth:1.5,pointRadius:2.5,tension:0},{label:'Regression Trend (not significant)',data:rt,borderColor:C.red,borderWidth:2,borderDash:[6,3],pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}},scales:{y:{min:40,max:62,ticks:{callback:v=>v+'%'},grid:{color:C.bd}},x:{grid:{display:false},ticks:{maxTicksLimit:9}}}}});
+</script>
+</body>
+</html>

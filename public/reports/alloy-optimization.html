@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Policy-Aware Alloy Production Optimisation</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white: #ffffff;
+    --off: #f8f8f6;
+    --border: #e4e4e0;
+    --text: #1a1a18;
+    --muted: #888882;
+    --accent: #2563eb;
+    --accent-light: #eff4ff;
+    --red: #dc2626;
+    --green: #16a34a;
+    --yellow: #ca8a04;
+    --surface: #f2f2ef;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--white);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 48px;
+  }
+  .topbar-left {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .topbar-tags { display: flex; gap: 0.5rem; }
+  .tag {
+    font-size: 0.68rem;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 2px;
+    letter-spacing: 0.04em;
+  }
+
+  .hero {
+    padding: 5rem 2.5rem 4rem;
+    max-width: 800px;
+    margin: 0 auto;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-family: 'Lora', serif;
+    font-size: clamp(2rem, 4.5vw, 3.2rem);
+    line-height: 1.2;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.01em;
+  }
+  .hero-deck {
+    font-size: 1.1rem;
+    color: #555552;
+    line-height: 1.75;
+    font-weight: 300;
+    max-width: 640px;
+    margin-bottom: 2.5rem;
+  }
+  .hero-meta-row {
+    display: flex; flex-wrap: wrap; gap: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+  .hero-meta-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.25rem;
+  }
+  .hero-meta-val {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .num-strip {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+  .num-cell {
+    padding: 2rem 1.5rem;
+    border-right: 1px solid var(--border);
+    text-align: center;
+  }
+  .num-cell:last-child { border-right: none; }
+  .num-big {
+    font-family: 'Lora', serif;
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: var(--text);
+    display: block;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .num-big.red { color: var(--red); }
+  .num-big.blue { color: var(--accent); }
+  .num-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .content {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 2.5rem;
+  }
+
+  .prose-section {
+    padding: 4rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .prose-section:last-child { border-bottom: none; }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+
+  h2 {
+    font-family: 'Lora', serif;
+    font-size: 1.65rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.01em;
+  }
+
+  .prose p {
+    font-size: 1rem;
+    color: #3a3a38;
+    line-height: 1.8;
+    margin-bottom: 1.25rem;
+    font-weight: 300;
+  }
+  .prose p:last-child { margin-bottom: 0; }
+  .prose strong { font-weight: 600; color: var(--text); }
+
+  .callout {
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    padding: 1.25rem 1.5rem;
+    margin: 2rem 0;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--text);
+    font-weight: 400;
+  }
+  .callout.red { border-left-color: var(--red); }
+  .callout.yellow { border-left-color: var(--yellow); }
+
+  .ext-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border: 1px solid var(--border);
+    margin: 2.5rem 0;
+  }
+  .ext-cell {
+    padding: 1.75rem;
+    border-right: 1px solid var(--border);
+  }
+  .ext-cell:last-child { border-right: none; }
+  .ext-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+  }
+  .ext-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.6rem;
+    color: var(--text);
+  }
+  .ext-body {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+  .ext-stat {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text);
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin: 2rem 0;
+    border: 1px solid var(--border);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  thead th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0.75rem 1rem;
+    text-align: right;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+  thead th:first-child { text-align: left; }
+  tbody td {
+    padding: 0.75rem 1rem;
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+  }
+  tbody td:first-child {
+    text-align: left;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.82rem;
+    color: var(--text);
+    font-weight: 400;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr.green-row td { color: var(--green); }
+  tbody tr.green-row td:first-child { color: var(--green); }
+  .table-note {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .math-area {
+    background: var(--text);
+    color: #e8e8e4;
+    padding: 3rem 2.5rem;
+    margin: 2.5rem -2.5rem;
+  }
+  .math-area .section-label { color: rgba(232,232,228,0.35); }
+  .math-area h2 { color: #e8e8e4; margin-bottom: 1rem; }
+  .math-area .prose p { color: rgba(232,232,228,0.55); }
+
+  .cost-steps {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: rgba(255,255,255,0.06);
+    margin: 2rem 0;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .cost-step {
+    background: #1a1a18;
+    padding: 1.75rem;
+  }
+  .step-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(232,232,228,0.3);
+    margin-bottom: 1rem;
+  }
+  .step-formula {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88rem;
+    color: #93c5fd;
+    margin-bottom: 0.75rem;
+    line-height: 1.5;
+  }
+  .step-explain {
+    font-size: 0.82rem;
+    color: rgba(232,232,228,0.5);
+    line-height: 1.55;
+    font-weight: 300;
+  }
+  .obj-box {
+    border: 1px solid rgba(37,99,235,0.4);
+    padding: 1.5rem 1.75rem;
+    background: rgba(37,99,235,0.05);
+    margin: 1.5rem 0;
+  }
+  .obj-box .step-label { color: #93c5fd; }
+  .obj-box .step-formula { font-size: 1rem; color: #ffffff; }
+
+  .constraints-list {
+    margin: 2rem 0;
+    border: 1px solid rgba(255,255,255,0.07);
+  }
+  .constraint-row {
+    display: grid;
+    grid-template-columns: 150px 190px 1fr;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    gap: 1.5rem;
+    align-items: start;
+    font-size: 0.82rem;
+  }
+  .constraint-row.header {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(232,232,228,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .constraint-row:last-child { border-bottom: none; }
+  .c-type { color: #fbbf24; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; }
+  .c-formula { color: #93c5fd; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.5; }
+  .c-desc { color: rgba(232,232,228,0.4); font-weight: 300; line-height: 1.55; }
+
+  .code-wrap {
+    background: #0d1117;
+    border: 1px solid rgba(255,255,255,0.05);
+    border-left: 2px solid #2563eb;
+    padding: 1.75rem;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+  }
+  .code-header {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.18);
+    margin-bottom: 1.25rem;
+  }
+  .code-wrap pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    color: #c9d1d9;
+    white-space: pre;
+  }
+  .kw { color: #ff7b72; }
+  .fn { color: #d2a8ff; }
+  .cm { color: #4a5568; }
+  .st { color: #a5d6ff; }
+  .nm { color: #79c0ff; }
+
+  .scenario-grid {
+    border: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+  .scenario-row {
+    display: grid;
+    grid-template-columns: 1fr 140px 80px;
+    align-items: center;
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    gap: 1rem;
+  }
+  .scenario-row:last-child { border-bottom: none; }
+  .scenario-row.header {
+    background: var(--surface);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sc-name { font-size: 0.9rem; color: var(--text); }
+  .sc-cost {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--text);
+    text-align: right;
+  }
+  .sc-delta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    text-align: right;
+    font-weight: 500;
+  }
+  .sc-delta.neg { color: var(--green); }
+  .sc-delta.pos-mild { color: var(--yellow); }
+  .sc-delta.pos-big { color: var(--red); }
+  .sc-delta.base { color: var(--muted); }
+
+  .mac-table-wrap {
+    border: 1px solid var(--border);
+    margin: 2rem 0;
+    overflow-x: auto;
+  }
+  .mac-table { width: 100%; border-collapse: collapse; }
+  .mac-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0.75rem 1rem;
+    text-align: right;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+  .mac-table th:first-child { text-align: left; }
+  .mac-table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+  }
+  .mac-table td:first-child {
+    font-family: 'Sora', sans-serif;
+    text-align: left;
+    font-size: 0.85rem;
+    color: var(--text);
+  }
+  .mac-table tr:last-child td { border-bottom: none; }
+  .no-tag {
+    display: inline-block;
+    background: var(--text);
+    color: #fbbf24;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.15rem 0.45rem;
+    border-radius: 2px;
+  }
+  .mac-val { color: var(--red); }
+
+  .insights-grid {
+    border: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+  .insight-item {
+    padding: 2rem;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .insight-item:last-child { border-bottom: none; }
+  .insight-n {
+    font-family: 'Lora', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--border);
+    line-height: 1;
+    margin-top: 0.15rem;
+  }
+  .insight-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.6rem;
+    color: var(--text);
+  }
+  .insight-body {
+    font-size: 0.9rem;
+    color: #555552;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 2.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-left {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .footer-right {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 768px) {
+    .num-strip { grid-template-columns: repeat(3, 1fr); }
+    .ext-grid { grid-template-columns: 1fr; }
+    .cost-steps { grid-template-columns: 1fr; }
+    .constraint-row { grid-template-columns: 1fr; gap: 0.5rem; }
+    .hero { padding: 3rem 1.5rem; }
+    .content { padding: 0 1.5rem; }
+    .math-area { margin: 2.5rem -1.5rem; padding: 3rem 1.5rem; }
+    footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+    .topbar-tags { display: none; }
+    .scenario-row { grid-template-columns: 1fr 90px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">Levi K. Simon-Eboh &nbsp;·&nbsp; 2025</div>
+  <div class="topbar-tags">
+    <span class="tag">Linear Programming</span>
+    <span class="tag">FICO Xpress Mosel</span>
+    <span class="tag">Operations Research</span>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="hero-kicker">Policy-Aware Alloy Production Optimisation</div>
+  <h1>What happens to a classical blending problem when trade policy and carbon pricing enter the cost function?</h1>
+  <p class="hero-deck">
+    This project extends the standard alloy blending LP to incorporate EU carbon pricing (CBAM/ETS) and US Section 232 tariffs as explicit cost terms, with production split across two destination markets. The model identifies an optimal delivered cost of <strong>185,090 BC</strong> at baseline, rising to <strong>255,920 BC</strong> under combined policy stress. The blend does not change. The costs do.
+  </p>
+  <div class="hero-meta-row">
+    <div class="hero-meta-item">
+      <div class="hero-meta-label">Model</div>
+      <div class="hero-meta-val">Linear Programming</div>
+    </div>
+    <div class="hero-meta-item">
+      <div class="hero-meta-label">Solver</div>
+      <div class="hero-meta-val">FICO Xpress Mosel</div>
+    </div>
+    <div class="hero-meta-item">
+      <div class="hero-meta-label">Optimal cost (baseline)</div>
+      <div class="hero-meta-val">185,090 BC</div>
+    </div>
+    <div class="hero-meta-item">
+      <div class="hero-meta-label">Markets</div>
+      <div class="hero-meta-val">EU (57%) + US (43%)</div>
+    </div>
+    <div class="hero-meta-item">
+      <div class="hero-meta-label">Raw materials</div>
+      <div class="hero-meta-val">7</div>
+    </div>
+    <div class="hero-meta-item">
+      <div class="hero-meta-label">Scenarios</div>
+      <div class="hero-meta-val">6</div>
+    </div>
+  </div>
+</header>
+
+<div class="num-strip">
+  <div class="num-cell">
+    <span class="num-big">500t</span>
+    <span class="num-label">Min production target</span>
+  </div>
+  <div class="num-cell">
+    <span class="num-big red">+38%</span>
+    <span class="num-label">Worst-case cost shock</span>
+  </div>
+  <div class="num-cell">
+    <span class="num-big blue">EUR 85</span>
+    <span class="num-label">Carbon price per tCO2</span>
+  </div>
+  <div class="num-cell">
+    <span class="num-big">50%</span>
+    <span class="num-label">US Section 232 tariff</span>
+  </div>
+  <div class="num-cell">
+    <span class="num-big">10%</span>
+    <span class="num-label">Max feasible decarbonisation</span>
+  </div>
+  <div class="num-cell">
+    <span class="num-big red">0</span>
+    <span class="num-label">Mix changes across 6 scenarios</span>
+  </div>
+</div>
+
+<div class="content">
+
+  <section class="prose-section">
+    <div class="section-label">01 / Background</div>
+    <h2>The base model is technically correct but strategically incomplete.</h2>
+    <div class="prose">
+      <p>
+        The starting point for this project is the classical alloy blending LP from Gueret, Prins and Sevaux (2002). A steel producer has seven raw materials with known compositions and costs, a 500-tonne shipbuilding order to fill, and chemical composition constraints to satisfy. The objective is to minimise total material cost. It is a clean, well-defined problem.
+      </p>
+      <p>
+        The limitation is that it assumes a neutral policy environment. It does not account for the carbon cost embedded in high-emission materials when selling into the EU, and it does not account for the destination-specific tariff exposure that applies to US-bound production. Both of these are now material costs, not externalities.
+      </p>
+
+      <div class="callout">
+        The EU's Carbon Border Adjustment Mechanism (CBAM) applies a carbon charge to the embedded emissions in imported steel, equivalent to what EU producers pay under the ETS. The US Section 232 tariffs, raised to 50% in 2025, impose destination-specific mark-ups that are particularly costly for primary production routes. Neither is marginal. Both belong in the cost function.
+      </div>
+
+      <p>
+        This model keeps the original constraint structure and decision variables intact, but rewrites the cost function to reflect where the steel is going and what regulatory costs apply there. The result is a model that captures the real economics of the procurement decision rather than a stylised version of it.
+      </p>
+    </div>
+  </section>
+
+  <section class="prose-section">
+    <div class="section-label">02 / Model Extensions</div>
+    <h2>Three extensions to the base case, each addressing a gap the original model cannot handle.</h2>
+    <div class="prose">
+      <p>
+        The extensions are interdependent. Introducing dual markets creates a reason to weight costs differently by destination. Adding carbon pricing makes the EU cost a function of material choice. Adding tariffs makes the US cost a function of the same material choice through a different mechanism. The model holds all three simultaneously.
+      </p>
+    </div>
+
+    <div class="ext-grid">
+      <div class="ext-cell">
+        <div class="ext-num">EXT 01</div>
+        <div class="ext-title">Dual market destinations</div>
+        <div class="ext-body">Steel is sold to both the EU (57% of demand) and the US (43%). Fixed contractual demand in both markets. The model allocates production to minimise total delivered cost across both, tracking policy exposure by destination.</div>
+        <div class="ext-stat">alpha_eu = 0.57 / alpha_us = 0.43</div>
+      </div>
+      <div class="ext-cell">
+        <div class="ext-num">EXT 02</div>
+        <div class="ext-title">Carbon cost via CBAM</div>
+        <div class="ext-body">Every material has a CO2 emissions factor in kg per tonne. At a carbon price of EUR 85/tCO2, those emissions translate directly into cost for EU-bound production. Primary iron carries 1,920 kg/t. Green iron carries 357 kg/t.</div>
+        <div class="ext-stat">r_cbam = 0.085 EUR/kg CO2</div>
+      </div>
+      <div class="ext-cell">
+        <div class="ext-num">EXT 03</div>
+        <div class="ext-title">US Section 232 tariffs</div>
+        <div class="ext-body">Destination-specific ad valorem tariffs applied as a mark-up on effective material cost for US-bound production. Nominal rate is 50% across most materials. Reduced rates (45-48%) model partial exemptions in sensitivity scenarios.</div>
+        <div class="ext-stat">tariff_rate: 0.45 to 0.50</div>
+      </div>
+    </div>
+
+    <div class="prose">
+      <p>
+        One material warrants specific attention: Material 3 is a low-emission "green iron" grade. Its base cost (EUR 150/t) is lower than primary iron, but a green premium of EUR 110/t is applied, putting the effective cost at EUR 260/t. That premium reflects the real cost differential for lower-emission iron grades reported in decarbonisation literature. At 357 kg CO2/t, it emits substantially less than primary iron at 1,920 kg/t. Whether it becomes cost-competitive depends entirely on the prevailing carbon price.
+      </p>
+    </div>
+  </section>
+
+  <section class="prose-section">
+    <div class="section-label">03 / Input Data</div>
+    <h2>Seven raw materials with substantially different cost, composition, and policy profiles.</h2>
+    <div class="prose">
+      <p>
+        Material compositions and base costs are taken directly from Gueret et al. (2002), Table 6.2. Tariff rates, emissions factors, and the carbon price are calibrated to current regulatory benchmarks. The spread in CO2 emissions across materials (357 to 1,920 kg/t) is the primary driver of differentiation under CBAM.
+      </p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Material</th>
+            <th>Base Cost (EUR/t)</th>
+            <th>Green Premium</th>
+            <th>Max Supply (t)</th>
+            <th>Carbon (%)</th>
+            <th>Copper (%)</th>
+            <th>Mn (%)</th>
+            <th>Tariff</th>
+            <th>CO2 (kg/t)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>M1 Primary Iron A</td>
+            <td>200</td><td>0</td><td>400</td>
+            <td>2.5</td><td>0.0</td><td>1.3</td><td>50%</td><td>1,920</td>
+          </tr>
+          <tr>
+            <td>M2 Primary Iron B</td>
+            <td>250</td><td>0</td><td>300</td>
+            <td>3.0</td><td>0.0</td><td>0.8</td><td>50%</td><td>1,920</td>
+          </tr>
+          <tr class="green-row">
+            <td>M3 Green Iron (low-CO2) *</td>
+            <td>150</td><td>+110</td><td>150</td>
+            <td>0.0</td><td>0.3</td><td>0.0</td><td>45%</td><td>357</td>
+          </tr>
+          <tr>
+            <td>M4 Copper Alloy A</td>
+            <td>220</td><td>0</td><td>500</td>
+            <td>0.0</td><td>90.0</td><td>0.0</td><td>50%</td><td>1,850</td>
+          </tr>
+          <tr>
+            <td>M5 Copper Alloy B</td>
+            <td>240</td><td>0</td><td>200</td>
+            <td>0.0</td><td>96.0</td><td>0.0</td><td>50%</td><td>1,850</td>
+          </tr>
+          <tr>
+            <td>M6 Secondary Alloy A</td>
+            <td>2,500</td><td>0</td><td>300</td>
+            <td>0.0</td><td>0.4</td><td>1.2</td><td>48%</td><td>1,100</td>
+          </tr>
+          <tr>
+            <td>M7 Secondary Alloy B</td>
+            <td>2,200</td><td>0</td><td>250</td>
+            <td>0.0</td><td>0.6</td><td>0.0</td><td>48%</td><td>1,200</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">* M3 effective cost is EUR 260/t after green premium. CO2 at 357 kg/t versus 1,920 kg/t for primary iron. Source: Gueret et al. (2002), Table 6.2 plus group calibration.</p>
+  </section>
+
+  <section class="prose-section">
+    <div class="section-label">04 / Mathematical Formulation</div>
+    <h2>Cost construction: from base material price to blended delivered cost.</h2>
+    <div class="prose">
+      <p>
+        The core innovation in this model is how it constructs effective unit cost. Rather than using the raw purchase price, it builds a market-weighted blended cost that captures both the tariff exposure from US-bound production and the carbon liability from EU-bound production. The four-step chain below shows how that cost is assembled for each material.
+      </p>
+    </div>
+
+    <div class="math-area">
+      <div class="cost-steps">
+        <div class="cost-step">
+          <div class="step-label">Step 1 — Effective cost</div>
+          <div class="step-formula">c_m_eff = c_m_base + c_m_green</div>
+          <div class="step-explain">Base purchase price plus any green premium on the material. This is the cost before any policy adjustment.</div>
+        </div>
+        <div class="cost-step">
+          <div class="step-label">Step 2 — US cost</div>
+          <div class="step-formula">c_m_US = c_m_eff x (1 + t_m)</div>
+          <div class="step-explain">Apply the Section 232 tariff rate for US-bound production. Ranges from 45% to 50% depending on the material.</div>
+        </div>
+        <div class="cost-step">
+          <div class="step-label">Step 3 — EU cost</div>
+          <div class="step-formula">c_m_EU = c_m_eff + e_m x r_cbam</div>
+          <div class="step-explain">Add the carbon cost. Emissions factor times carbon price. High-emission materials get penalised hard here.</div>
+        </div>
+        <div class="cost-step">
+          <div class="step-label">Step 4 — Blended cost</div>
+          <div class="step-formula">c_m = a_US x c_m_US + a_EU x c_m_EU</div>
+          <div class="step-explain">Market-weighted average. US exposure adds tariff cost. EU exposure adds carbon cost. Both shift with the sales mix.</div>
+        </div>
+      </div>
+
+      <div class="obj-box">
+        <div class="step-label">Objective function</div>
+        <div class="step-formula">min Z = sum over m: c_m x x_m</div>
+        <div class="step-explain" style="color:rgba(232,232,228,0.45); margin-top:0.5rem;">Minimise total delivered cost. The x_m are the decision variables: tonnes of each material used in the blend. Q is total production.</div>
+      </div>
+
+      <div class="constraints-list">
+        <div class="constraint-row header">
+          <div>Type</div><div>Formula</div><div>What it enforces</div>
+        </div>
+        <div class="constraint-row">
+          <div class="c-type">Material balance</div>
+          <div class="c-formula">sum(x_m) = Q</div>
+          <div class="c-desc">Output equals the sum of all inputs. No free steel.</div>
+        </div>
+        <div class="constraint-row">
+          <div class="c-type">Carbon content</div>
+          <div class="c-formula">2.0Q &le; sum(C_m * x_m) &le; 3.0Q</div>
+          <div class="c-desc">Carbon must sit between 2.0% and 3.0% by mass.</div>
+        </div>
+        <div class="constraint-row">
+          <div class="c-type">Copper content</div>
+          <div class="c-formula">0.4Q &le; sum(Cu_m * x_m) &le; 0.6Q</div>
+          <div class="c-desc">Copper between 0.4% and 0.6% by mass.</div>
+        </div>
+        <div class="constraint-row">
+          <div class="c-type">Manganese content</div>
+          <div class="c-formula">1.2Q &le; sum(Mn_m * x_m) &le; 1.65Q</div>
+          <div class="c-desc">Manganese between 1.2% and 1.65% by mass.</div>
+        </div>
+        <div class="constraint-row">
+          <div class="c-type">Availability</div>
+          <div class="c-formula">x_m &le; A_m for all m</div>
+          <div class="c-desc">Cannot use more of any material than physically exists.</div>
+        </div>
+        <div class="constraint-row">
+          <div class="c-type">Demand</div>
+          <div class="c-formula">Q &ge; 500</div>
+          <div class="c-desc">Must meet the minimum contractual order of 500 tonnes.</div>
+        </div>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-header">steel_blending.mos — core cost construction and scenario loop</div>
+        <pre><span class="cm">! Build blended effective cost per material</span>
+<span class="kw">procedure</span> <span class="fn">calculate_costs</span>
+  <span class="kw">forall</span>(m <span class="kw">in</span> MATERIALS) <span class="kw">do</span>
+    effective_cost(m) := base_cost(m) + green_premium(m)
+    cost_us(m)        := effective_cost(m) * (<span class="nm">1</span> + tariff_rate(m))
+    cost_eu(m)        := effective_cost(m) + co2_emissions(m) * r_cbam
+    cost_blended(m)   := alpha_us * cost_us(m) + alpha_eu * cost_eu(m)
+  <span class="kw">end-do</span>
+  total_cost := <span class="fn">sum</span>(m <span class="kw">in</span> MATERIALS) cost_blended(m) * use(m)
+<span class="kw">end-procedure</span>
+
+<span class="cm">! Scenario loop: solve with and without emission cap</span>
+<span class="fn">sethidden</span>(emission_limit, <span class="kw">true</span>)   <span class="cm">! baseline: no emissions constraint</span>
+<span class="fn">minimize</span>(total_cost)
+
+<span class="fn">sethidden</span>(emission_limit, <span class="kw">false</span>)  <span class="cm">! constrained run</span>
+emission_limit := total_emissions &lt;= target_emis
+<span class="fn">minimize</span>(total_cost)</pre>
+      </div>
+
+      <p style="font-size:0.85rem; color:rgba(232,232,228,0.45); line-height:1.65; font-weight:300; margin-top:1.5rem;">
+        The implementation is modular: policy parameters are read from an external data file (data_realworld.dat) rather than being hardcoded into the model. This means scenario analysis requires only parameter changes, not structural edits. The constraint structure remains fixed across all six scenarios.
+      </p>
+    </div>
+  </section>
+
+  <section class="prose-section">
+    <div class="section-label">05 / Scenario Results</div>
+    <h2>Policy raises costs by up to 38%. It does not alter the material mix at all.</h2>
+    <div class="prose">
+      <p>
+        Across all six scenarios, the cost-optimal material mix is identical: approximately 80% primary iron and 18.8% secondary alloy. The blend does not change because the chemical composition constraints are tight enough to leave very little room for substitution. The solver consistently identifies the same solution because it is, in practice, the only feasible one that satisfies all constraints simultaneously.
+      </p>
+      <p>
+        What does change is the total delivered cost. Policy parameters function as a multiplier on the cost of an otherwise fixed process, not as a signal that unlocks a different process.
+      </p>
+      <div class="callout red">
+        Optimal cost at baseline: <strong>185,090 BC</strong>. Emissions fixed at 956,467 kg CO2 (intensity: 1,913 kg CO2/t). Both figures are constant across all six scenarios because the blend is constant.
+      </div>
+    </div>
+
+    <div class="scenario-grid">
+      <div class="scenario-row header">
+        <div>Scenario</div>
+        <div style="text-align:right;">Total cost (BC)</div>
+        <div style="text-align:right;">vs baseline</div>
+      </div>
+      <div class="scenario-row">
+        <div class="sc-name">US-Focused market (80% US / 20% EU)</div>
+        <div class="sc-cost">176,082</div>
+        <div class="sc-delta neg">-4.9%</div>
+      </div>
+      <div class="scenario-row" style="background:var(--accent-light);">
+        <div class="sc-name" style="font-weight:500;">Baseline (43% US / 57% EU)</div>
+        <div class="sc-cost" style="font-weight:500;">185,090</div>
+        <div class="sc-delta base">base</div>
+      </div>
+      <div class="scenario-row">
+        <div class="sc-name">EU-Focused market (20% US / 80% EU)</div>
+        <div class="sc-cost">190,703</div>
+        <div class="sc-delta pos-mild">+3.0%</div>
+      </div>
+      <div class="scenario-row">
+        <div class="sc-name">High tariffs (Section 232 doubled to ~100%)</div>
+        <div class="sc-cost">209,579</div>
+        <div class="sc-delta pos-mild">+13.2%</div>
+      </div>
+      <div class="scenario-row">
+        <div class="sc-name">High CBAM (carbon price doubled)</div>
+        <div class="sc-cost">231,439</div>
+        <div class="sc-delta pos-big">+25.0%</div>
+      </div>
+      <div class="scenario-row">
+        <div class="sc-name">Stress test (2x CBAM and 2x tariffs)</div>
+        <div class="sc-cost">255,920</div>
+        <div class="sc-delta pos-big">+38.3%</div>
+      </div>
+    </div>
+
+    <div class="prose">
+      <p>
+        Two findings are particularly notable. First, doubling the carbon price (+25.0%) has a larger cost impact than doubling the tariffs (+13.2%). EU CBAM represents the more significant financial risk, despite receiving less attention in current policy discourse. The reason is that embedded emissions across the material set are large enough that the carbon charge compounds more sharply than the ad valorem tariff.
+      </p>
+      <p>
+        Second, shifting the sales mix from EU-focused to US-focused changes total cost by nearly 8 percentage points. That is a larger swing than doubling the US tariffs produces. Destination strategy is, in cost terms, nearly as consequential as sourcing strategy.
+      </p>
+    </div>
+  </section>
+
+  <section class="prose-section">
+    <div class="section-label">06 / Decarbonisation Analysis</div>
+    <h2>Emissions can be reduced by up to 10%. At 12%, every scenario becomes infeasible regardless of the carbon price.</h2>
+    <div class="prose">
+      <p>
+        With the cost-optimal solution established, the model was re-solved with explicit emissions-reduction targets layered on top: 5%, 10%, and 12% cuts from the baseline. This produces a marginal abatement cost (MAC) for each scenario, representing the additional cost per tonne of CO2 avoided.
+      </p>
+      <p>
+        At 5% and 10%, feasible solutions exist across all six scenarios. The MACs are high, ranging from EUR 1,466 to EUR 1,924 per tonne of CO2 depending on the scenario. The current carbon price is EUR 85 per tonne. The gap between the two reflects how structurally constrained decarbonisation is within the existing material set.
+      </p>
+      <p>
+        At 12%, no feasible solution exists in any scenario. This is not a cost threshold problem. The solver cannot find any combination of the available materials that simultaneously satisfies the chemical composition constraints and hits the emissions target. The ceiling is set by chemistry and material availability, not economics.
+      </p>
+    </div>
+
+    <div class="mac-table-wrap">
+      <table class="mac-table">
+        <thead>
+          <tr>
+            <th>Scenario</th>
+            <th>Baseline cost (BC)</th>
+            <th>MAC at -10% (EUR/tCO2)</th>
+            <th>Feasible at -12%?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Baseline (43% US / 57% EU)</td>
+            <td>185,090</td>
+            <td class="mac-val">1,638</td>
+            <td><span class="no-tag">Infeasible</span></td>
+          </tr>
+          <tr>
+            <td>High CBAM (2x carbon price)</td>
+            <td>231,439</td>
+            <td class="mac-val">1,590</td>
+            <td><span class="no-tag">Infeasible</span></td>
+          </tr>
+          <tr>
+            <td>High Tariffs (2x Section 232)</td>
+            <td>209,579</td>
+            <td class="mac-val">1,924</td>
+            <td><span class="no-tag">Infeasible</span></td>
+          </tr>
+          <tr>
+            <td>EU-Focused (20% US / 80% EU)</td>
+            <td>190,703</td>
+            <td class="mac-val">1,466</td>
+            <td><span class="no-tag">Infeasible</span></td>
+          </tr>
+          <tr>
+            <td>US-Focused (80% US / 20% EU)</td>
+            <td>176,082</td>
+            <td class="mac-val">1,916</td>
+            <td><span class="no-tag">Infeasible</span></td>
+          </tr>
+          <tr>
+            <td>Stress Test (2x CBAM + 2x Tariffs)</td>
+            <td>255,920</td>
+            <td class="mac-val">1,876</td>
+            <td><span class="no-tag">Infeasible</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prose">
+      <p>
+        It is also worth noting that higher CBAM does not lower the marginal abatement cost, as one might expect. A higher carbon price does not push the model toward lower-emission materials, because the composition constraints prevent any meaningful substitution. The slight variation in MACs across scenarios reflects changes in cost weighting rather than any change in the material mix.
+      </p>
+    </div>
+  </section>
+
+  <section class="prose-section">
+    <div class="section-label">07 / Key Findings</div>
+    <h2>Three results from the scenario analysis that have direct strategic implications.</h2>
+
+    <div class="insights-grid">
+      <div class="insight-item">
+        <div class="insight-n">01</div>
+        <div>
+          <div class="insight-title">Policy functions as a cost multiplier, not a process signal.</div>
+          <div class="insight-body">
+            A 38% cost increase under the stress test scenario is substantial. But the material mix that would avoid it does not exist within the available set. Firms with exposure to both CBAM and Section 232 tariffs need financial resilience strategies and destination flexibility. Incremental material substitution within the existing blend is not viable because the composition constraints do not allow it.
+          </div>
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-n">02</div>
+        <div>
+          <div class="insight-title">Destination mix is a cost lever of comparable magnitude to sourcing strategy.</div>
+          <div class="insight-body">
+            The cost difference between an 80% US sales portfolio and an 80% EU sales portfolio is nearly 8 percentage points of total delivered cost. That is a larger swing than doubling the US tariff rate produces. Market geography belongs in the same optimisation conversation as material procurement. Most blending models treat it as exogenous.
+          </div>
+        </div>
+      </div>
+      <div class="insight-item">
+        <div class="insight-n">03</div>
+        <div>
+          <div class="insight-title">The 10-12% feasibility boundary is a hard technical limit, not an economic one.</div>
+          <div class="insight-body">
+            Emissions can be reduced by 5% or 10% within the existing process at a high but finite cost. At 12%, the problem becomes infeasible across all scenarios regardless of how large the carbon price is. Any decarbonisation commitment above that threshold requires new process routes or different material specifications. Identifying this boundary precisely is one of the most useful outputs of running this model.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="prose-section">
+    <div class="section-label">08 / Limitations and Scope</div>
+    <h2>What this model does well and where its boundaries are.</h2>
+    <div class="prose">
+      <p>
+        The model is effective at one specific thing: quantifying cost exposure across policy regimes that standard blending models do not capture. Running it across six scenarios and three emission targets produces a structured picture of where the binding constraints sit, how different policy environments compare in cost terms, and where the technical ceiling on decarbonisation falls.
+      </p>
+      <p>
+        Its limitations are worth stating clearly. It is a single-period static model with no inventory, capacity investment, or dynamic decisions. Demand in both markets is treated as fixed and exogenous. Policy parameters are not endogenous. The formulation is entirely linear, so nonlinear pricing effects and economies of scale are excluded.
+      </p>
+      <p>
+        For a first-cut policy analysis, these trade-offs are appropriate. The value of the model lies in its tractability and interpretability. Each scenario produces a clear cost figure, a feasibility status, and a marginal abatement cost. That structured output is what you need to frame a more complex analysis or to communicate the cost implications of policy exposure to non-technical stakeholders.
+      </p>
+      <div class="callout yellow">
+        The contribution here is not algorithmic novelty. It is a demonstration that classical production optimisation and modern policy economics can be integrated into a single LP without sacrificing tractability or interpretability. The framework, not the result, is the contribution.
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- SKILLS SECTION -->
+<div style="background:var(--surface); border-top:1px solid var(--border); padding:3rem 0;">
+  <div class="content">
+    <div style="margin-bottom:1.5rem;">
+      <span style="font-family:'JetBrains Mono',monospace; font-size:0.65rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted);">Skills Applied</span>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:1px; background:var(--border); border:1px solid var(--border);">
+      <div style="background:var(--surface); padding:1.1rem 1.25rem;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.6rem; color:var(--accent); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:0.4rem;">Linear Programming</div>
+        <div style="font-size:0.8rem; color:var(--muted); line-height:1.5; font-weight:300;">Formulated a multi-objective LP with layered cost construction and binding chemical constraints.</div>
+      </div>
+      <div style="background:var(--surface); padding:1.1rem 1.25rem;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.6rem; color:var(--accent); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:0.4rem;">Scenario Analysis</div>
+        <div style="font-size:0.8rem; color:var(--muted); line-height:1.5; font-weight:300;">Designed and interpreted six policy scenarios across carbon price, tariff, and market-mix dimensions.</div>
+      </div>
+      <div style="background:var(--surface); padding:1.1rem 1.25rem;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.6rem; color:var(--accent); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:0.4rem;">Supply Chain Costing</div>
+        <div style="font-size:0.8rem; color:var(--muted); line-height:1.5; font-weight:300;">Modelled destination-specific delivered cost, capturing tariff and carbon exposure by market.</div>
+      </div>
+      <div style="background:var(--surface); padding:1.1rem 1.25rem;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.6rem; color:var(--accent); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:0.4rem;">Trade Policy Analysis</div>
+        <div style="font-size:0.8rem; color:var(--muted); line-height:1.5; font-weight:300;">Calibrated Section 232 tariff rates and CBAM carbon pricing to live regulatory benchmarks.</div>
+      </div>
+      <div style="background:var(--surface); padding:1.1rem 1.25rem;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.6rem; color:var(--accent); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:0.4rem;">FICO Xpress / Mosel</div>
+        <div style="font-size:0.8rem; color:var(--muted); line-height:1.5; font-weight:300;">Implemented a modular Mosel model with external data files and a reusable scenario loop.</div>
+      </div>
+      <div style="background:var(--surface); padding:1.1rem 1.25rem;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.6rem; color:var(--accent); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:0.4rem;">Sensitivity Analysis</div>
+        <div style="font-size:0.8rem; color:var(--muted); line-height:1.5; font-weight:300;">Quantified marginal abatement costs and identified feasibility boundaries across policy regimes.</div>
+      </div>
+      <div style="background:var(--surface); padding:1.1rem 1.25rem;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.6rem; color:var(--accent); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:0.4rem;">Procurement Modelling</div>
+        <div style="font-size:0.8rem; color:var(--muted); line-height:1.5; font-weight:300;">Translated raw material sourcing decisions into policy-adjusted cost structures for multi-market supply.</div>
+      </div>
+      <div style="background:var(--surface); padding:1.1rem 1.25rem;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.6rem; color:var(--accent); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:0.4rem;">Carbon Accounting</div>
+        <div style="font-size:0.8rem; color:var(--muted); line-height:1.5; font-weight:300;">Embedded per-material CO2 emission factors into cost functions using CBAM price benchmarks.</div>
+      </div>
+      <div style="background:var(--surface); padding:1.1rem 1.25rem;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.6rem; color:var(--accent); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:0.4rem;">Constraint Interpretation</div>
+        <div style="font-size:0.8rem; color:var(--muted); line-height:1.5; font-weight:300;">Diagnosed binding constraints and communicated where technical limits override economic signals.</div>
+      </div>
+      <div style="background:var(--surface); padding:1.1rem 1.25rem;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.6rem; color:var(--accent); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:0.4rem;">Analytical Communication</div>
+        <div style="font-size:0.8rem; color:var(--muted); line-height:1.5; font-weight:300;">Translated quantitative outputs into strategic conclusions for non-technical and policy audiences.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ATTRIBUTION -->
+<div style="border-top:1px solid var(--border); padding:1.5rem 2.5rem; max-width:800px; margin:0 auto;">
+  <p style="font-family:'JetBrains Mono',monospace; font-size:0.65rem; color:var(--muted); line-height:1.8; letter-spacing:0.02em;">
+    This model was developed as part of a collaborative research project at UCD Michael Smurfit Graduate Business School (2025). Policy parameters are calibrated to EU ETS/CBAM carbon allowance pricing (European Commission, 2025; ICE Endex, 2025) and US Section 232 tariff rates as set out in White House proclamations (2025). Base material data sourced from Gueret, Prins and Sevaux, <em>Applications of Optimization with Xpress-MP</em>, Chapter 6, Table 6.2 (2002).
+  </p>
+</div>
+
+<footer>
+  <div class="footer-left">
+    Levi K. Simon-Eboh &nbsp;·&nbsp; MSc Business Analytics, UCD Michael Smurfit &nbsp;·&nbsp; 2025
+  </div>
+  <div class="footer-right">
+    Model: FICO Xpress Mosel &nbsp;·&nbsp; Base data: Gueret, Prins and Sevaux (2002)
+  </div>
+</footer>
+
+</body>
+</html>

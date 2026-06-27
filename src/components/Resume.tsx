@@ -91,7 +91,8 @@ const Resume = () => {
             <h2 className="text-4xl font-bold tracking-tight md:text-5xl">Resume</h2>
           </div>
           <a
-            href="#"
+            href="/Levi_Simon-Eboh_CV.pdf"
+            download="Levi_Simon-Eboh_CV.pdf"
             className="hidden items-center gap-2 rounded-full border border-border px-5 py-2 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary md:inline-flex">
 
             <Download size={16} />

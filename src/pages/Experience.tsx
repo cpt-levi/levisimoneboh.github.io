@@ -67,7 +67,7 @@ const Experience = () => {
             <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.3em] text-primary">Career</p>
             <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Experience</h1>
           </div>
-          <a href="https://drive.google.com/file/d/1P9-mGgJyQofFE_vDa5K997CrXh4z3Opd/view?usp=drive_link" target="_blank" rel="noopener noreferrer" className="hidden items-center gap-2 border border-border px-5 py-2 font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:border-primary hover:text-primary md:inline-flex">
+          <a href="/Levi_Simon-Eboh_CV.pdf" download="Levi_Simon-Eboh_CV.pdf" className="hidden items-center gap-2 border border-border px-5 py-2 font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:border-primary hover:text-primary md:inline-flex">
             <Download size={16} /> Download CV
           </a>
         </motion.div>

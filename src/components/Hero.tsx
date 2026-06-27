@@ -52,7 +52,8 @@ const Hero = () => {
             View Projects
           </a>
           <a
-            href="#resume"
+            href="/Levi_Simon-Eboh_CV.pdf"
+            download="Levi_Simon-Eboh_CV.pdf"
             className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary">
 
             My Resume

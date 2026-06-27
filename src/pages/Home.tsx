@@ -88,9 +88,8 @@ const Home = () => {
                 View Experience
               </Link>
               <a
-                href="https://drive.google.com/file/d/1P9-mGgJyQofFE_vDa5K997CrXh4z3Opd/view?usp=drive_link"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/Levi_Simon-Eboh_CV.pdf"
+                download="Levi_Simon-Eboh_CV.pdf"
                 className="inline-flex items-center gap-2 border border-muted-foreground/30 px-7 py-3.5 font-mono text-[13px] uppercase tracking-[0.1em] text-muted-foreground transition-all hover:border-primary hover:text-foreground hover:-translate-y-0.5"
               >
                 <Download size={16} /> Resume
@@ -140,12 +139,17 @@ const Home = () => {
               <div className="absolute -bottom-3 -left-3 h-7 w-7 border-b-[3px] border-l-[3px] border-primary z-10" />
               <div className="absolute -bottom-3 -right-3 h-7 w-7 border-b-[3px] border-r-[3px] border-primary z-10" />
               {/* Photo with subtle teal tint */}
-              <div className="relative overflow-hidden">
-                <img
-                  src={leviHeadshot}
-                  alt="Levi K. Simon-Eboh"
-                  className="w-full object-cover"
-                />
+              <div
+                role="img"
+                aria-label="Levi K. Simon-Eboh"
+                className="relative aspect-[4/5] overflow-hidden bg-card bg-cover bg-no-repeat"
+                style={{
+                  backgroundImage: `url(${leviHeadshot})`,
+                  backgroundPosition: "46% 11%",
+                  backgroundSize: "174%",
+                  filter: "blur(0.18px) saturate(0.96) contrast(0.98)",
+                }}
+              >
                 <div className="absolute inset-0 bg-primary/10 mix-blend-multiply" />
               </div>
             </div>

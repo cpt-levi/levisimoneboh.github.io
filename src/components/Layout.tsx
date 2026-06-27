@@ -11,7 +11,6 @@ const Layout = () => {
       {/* Global grid background */}
       <div className="grid-pattern" />
       <div className="noise-overlay" />
-      <div className="glow-top-right" />
 
       <div className="relative z-10">
         <Navbar />

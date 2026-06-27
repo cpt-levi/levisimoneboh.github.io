@@ -1,14 +1,50 @@
 import { motion } from "framer-motion";
-import { Mail, Linkedin, Github, MapPin, ArrowRight, Send } from "lucide-react";
-import { useState } from "react";
+import { Clipboard, Linkedin, Github, MapPin, Send } from "lucide-react";
+import { useState, type FormEvent } from "react";
 
 const Contact = () => {
   const [formData, setFormData] = useState({ name: "", email: "", subject: "General", message: "" });
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [copiedEmail, setCopiedEmail] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const mailtoBody = `Name: ${formData.name}%0D%0ASubject: ${formData.subject}%0D%0A%0D%0A${formData.message}`;
-    window.location.href = `mailto:simonlevikosiso@gmail.com?subject=${encodeURIComponent(formData.subject)}&body=${mailtoBody}`;
+    setStatus("sending");
+
+    try {
+      const response = await fetch("https://formsubmit.co/ajax/simonlevikosiso@gmail.com", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          subject: formData.subject,
+          message: formData.message,
+          _replyto: formData.email,
+          _subject: `Portfolio contact: ${formData.subject}`,
+          _template: "table",
+          _captcha: "false",
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Form submission failed");
+      }
+
+      setFormData({ name: "", email: "", subject: "General", message: "" });
+      setStatus("sent");
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  const copyEmail = async () => {
+    await navigator.clipboard.writeText("simonlevikosiso@gmail.com");
+    setCopiedEmail(true);
+    window.setTimeout(() => setCopiedEmail(false), 1800);
   };
 
   return (
@@ -80,10 +116,19 @@ const Contact = () => {
             </div>
             <button
               type="submit"
-              className="btn-clip inline-flex w-full items-center justify-center gap-2 bg-primary px-7 py-3.5 font-mono text-[13px] uppercase tracking-[0.1em] text-primary-foreground transition-all hover:brightness-110"
+              disabled={status === "sending"}
+              className="btn-clip inline-flex w-full items-center justify-center gap-2 bg-primary px-7 py-3.5 font-mono text-[13px] uppercase tracking-[0.1em] text-primary-foreground transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
             >
-              <Send size={16} /> Send Message
+              <Send size={16} /> {status === "sending" ? "Sending..." : "Send Message"}
             </button>
+            {status === "sent" && (
+              <p className="font-mono text-xs text-primary">Message sent. Thanks for reaching out.</p>
+            )}
+            {status === "error" && (
+              <p className="font-mono text-xs text-destructive">
+                Something went wrong. Please try again or email me directly.
+              </p>
+            )}
           </motion.form>
 
           {/* Sidebar */}
@@ -107,9 +152,9 @@ const Contact = () => {
                 <a href="https://github.com/cpt-levi" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-sm text-muted-foreground transition-colors hover:text-primary">
                   <Github size={18} /> GitHub
                 </a>
-                <a href="mailto:simonlevikosiso@gmail.com" className="flex items-center gap-3 text-sm text-muted-foreground transition-colors hover:text-primary">
-                  <Mail size={18} /> Email Me
-                </a>
+                <button type="button" onClick={copyEmail} className="flex items-center gap-3 text-left text-sm text-muted-foreground transition-colors hover:text-primary">
+                  <Clipboard size={18} /> {copiedEmail ? "Email Copied" : "Copy Email"}
+                </button>
               </div>
             </div>
 
